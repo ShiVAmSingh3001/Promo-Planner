@@ -193,6 +193,8 @@ def build_promo_planner_graph(
                 model_version=MODEL_VERSION,
             )
             cached = load_forecast_cache(cache_dir, cache_key)
+            if cached is None:
+                cached = load_forecast_cache(Path("eval/reports/model_cache"), cache_key)
             if cached is not None:
                 target_base, uplift_model = cached
                 cache_hit = True

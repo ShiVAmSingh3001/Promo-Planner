@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { PlanState, ScenarioSpec } from '../types'
 
@@ -26,7 +26,17 @@ export function PlanScreen({ plan, onPlanUpdated, onOpenCalendar }: Props) {
   const [prioSkuText, setPrioSkuText] = useState('')
   const [parsing, setParsing] = useState(false)
   const [running, setRunning] = useState(false)
+  const [elapsedSec, setElapsedSec] = useState(0)
   const [err, setErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!running) {
+      setElapsedSec(0)
+      return
+    }
+    const id = window.setInterval(() => setElapsedSec((s) => s + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [running])
 
   const handleParse = async () => {
     setErr(null)
@@ -279,7 +289,7 @@ export function PlanScreen({ plan, onPlanUpdated, onOpenCalendar }: Props) {
               disabled={running || spec.retailers.length === 0 || !spec.quarter_supported}
               className="rounded bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
             >
-              {running ? 'Running multi-agent plan…' : 'Confirm & Run Plan'}
+              {running ? `Running multi-agent plan… (${elapsedSec}s)` : 'Confirm & Run Plan'}
             </button>
             <button
               onClick={onOpenCalendar}
@@ -287,6 +297,11 @@ export function PlanScreen({ plan, onPlanUpdated, onOpenCalendar }: Props) {
             >
               View Calendar
             </button>
+            {running && (
+              <span className="text-xs text-slate-500">
+                Scoring candidates, running OR-Tools solver, 8-rule check &amp; narrative… (typically 20–45s on free hosting)
+              </span>
+            )}
           </div>
         </section>
       )}
