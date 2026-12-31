@@ -294,13 +294,14 @@ def build_promo_planner_graph(
             if precomputed_models is None and n_mc_draws == 60 and _contracts_match_cache(ret_id, adj_contracts[ret_id]):
                 cand_gz = Path("eval/reports/candidate_cache") / f"{ret_id}_{cache_key}.json.gz"
                 if cand_gz.exists():
+                    import gc as _gc
                     import gzip
                     import json as _json
-                    with gzip.open(cand_gz, "rt", encoding="utf-8") as fh:
-                        raw_list = _json.load(fh)
                     avoid_set = set(avoid_wks)
                     excl_set = set(st.spec.excluded_skus or [])
                     dcap = st.spec.depth_cap
+                    with gzip.open(cand_gz, "rt", encoding="utf-8") as fh:
+                        raw_list = _json.load(fh)
                     base_cands = [
                         ScoredCandidate.model_validate(d)
                         for d in raw_list
@@ -308,6 +309,8 @@ def build_promo_planner_graph(
                         and d["sku"] not in excl_set
                         and (dcap is None or d["depth"] <= dcap + 1e-9)
                     ]
+                    del raw_list
+                    _gc.collect()
             if base_cands is None:
                 base_cands, _ = build_scored_candidates(
                     retailer_id=ret_id,
@@ -341,8 +344,21 @@ def build_promo_planner_graph(
         base_by_ret: Dict[str, List[ScoredCandidate]] = {}
         prio_by_ret: Dict[str, List[ScoredCandidate]] = {}
 
-        # Parallel fan-out across retailers (no shared mutable state)
+        # Use sequential loading when hitting the gzipped candidate cache to keep peak RAM well under 512 MB;
+        # keep parallel fan-out when live-scoring models across retailers.
+        using_gz_cache = (
+            precomputed_models is None
+            and n_mc_draws == 60
+            and all(
+                _contracts_match_cache(rid, adj_contracts[rid])
+                and (Path("eval/reports/candidate_cache") / f"{rid}_{cache_key}.json.gz").exists()
+                for rid in st.spec.retailers
+            )
+        )
+
         def _parallel_score():
+            if using_gz_cache:
+                return [_score_one(rid) for rid in st.spec.retailers]
             with ThreadPoolExecutor(max_workers=max(1, len(st.spec.retailers))) as pool:
                 return list(pool.map(_score_one, st.spec.retailers))
 
@@ -350,13 +366,17 @@ def build_promo_planner_graph(
             agent="forecast",
             tool="uplift_predict",
             fn=_parallel_score,
-            input_summary={"retailers": st.spec.retailers, "parallel": True},
+            input_summary={"retailers": st.spec.retailers, "parallel": not using_gz_cache, "cand_cache": using_gz_cache},
             audit_store=store,
             model_version="eb-loglog-v1",
         )
         for ret_id, bc, pc in results:
             base_by_ret[ret_id] = bc
             prio_by_ret[ret_id] = pc
+
+        # Release large DataFrames immediately to stay comfortably within container memory limits
+        for k_drop in ("sales_df", "stores_df", "holidays_df"):
+            ctx.pop(k_drop, None)
 
         ctx["contracts"] = adj_contracts
         ctx["base_cands"] = base_by_ret
@@ -527,6 +547,12 @@ def build_promo_planner_graph(
             ]
 
         st.violations = checked_viols
+        # Free scored candidate lists once no further solver round will execute
+        if not (st.violations and st.loop_count < st.max_loops):
+            import gc as _gc
+            ctx.pop("base_cands", None)
+            ctx.pop("prio_cands", None)
+            _gc.collect()
         _append_trace(
             st, "constraint_agent", "constraint",
             "OK" if not checked_viols else "VIOLATIONS", t0,

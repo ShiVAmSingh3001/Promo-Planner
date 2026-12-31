@@ -233,6 +233,22 @@ def _seed_active_state_if_empty(store: AgentSQLiteStore) -> ScenarioState:
     return seeded
 
 
+_COMP_WEEKS_CACHE: Dict[str, tuple[List[int], str]] = {}
+
+
+def _get_comp_weeks(ret_id: str) -> tuple[List[int], str]:
+    if ret_id not in _COMP_WEEKS_CACHE:
+        cfg = _cfg()
+        sales_df = load_table("sales_weekly", cfg.data.output_dir)
+        origin_week = int(sales_df["week"].max()) + 1 - 13
+        for r in cfg.active_retailers():
+            _COMP_WEEKS_CACHE[r.id] = infer_competitor_promo_weeks_from_last_year(
+                sales_df, origin_week=origin_week, horizon_weeks=13, retailer_id=r.id
+            )
+        del sales_df
+    return _COMP_WEEKS_CACHE.get(ret_id, ([], "No competitor history."))
+
+
 def _enrich_state_response(st: ScenarioState, store: AgentSQLiteStore) -> Dict[str, Any]:
     cfg = _cfg()
     contracts = _effective_contracts(store)
@@ -315,12 +331,8 @@ def _enrich_state_response(st: ScenarioState, store: AgentSQLiteStore) -> Dict[s
                 }
             )
 
-        # Infer last-year competitor promo weeks for visual CMP indicator on Calendar
-        sales_df = load_table("sales_weekly", cfg.data.output_dir)
-        origin_week = int(sales_df["week"].max()) + 1 - 13
-        comp_wks, _ = infer_competitor_promo_weeks_from_last_year(
-            sales_df, origin_week=origin_week, horizon_weeks=13, retailer_id=ret_id
-        )
+        # Infer last-year competitor promo weeks (cached once to avoid re-reading 250k rows per retailer)
+        comp_wks, _ = _get_comp_weeks(ret_id)
 
         # Compute retailer-level P10/P90 net profit sum (conservative sum for clear display)
         tot_p10 = sum(float(e["intervals"]["net_profit"]["p10"]) for e in enriched_events)
@@ -468,12 +480,8 @@ def api_parse_plan(body: ParseIntentRequest) -> Dict[str, Any]:
     cfg = _cfg()
     assumptions: List[str] = []
     if spec.avoid_competitor_promo_weeks:
-        sales_df = load_table("sales_weekly", cfg.data.output_dir)
-        origin_week = int(sales_df["week"].max()) + 1 - 13
         for ret_id in spec.retailers:
-            _, msg = infer_competitor_promo_weeks_from_last_year(
-                sales_df, origin_week=origin_week, horizon_weeks=13, retailer_id=ret_id
-            )
+            _, msg = _get_comp_weeks(ret_id)
             assumptions.append(f"{ret_id}: {msg}")
     if spec.prioritize_new_flavors:
         assumptions.append(
@@ -535,6 +543,9 @@ def api_run_plan(body: RunConfirmedPlanRequest) -> Dict[str, Any]:
     thread = {"configurable": {"thread_id": f"run-{uuid.uuid4().hex[:8]}"}}
     res = graph.invoke({"state": init.model_dump()}, config=thread)
     st = ScenarioState.model_validate(res["state"])
+    del res, graph
+    import gc as _gc
+    _gc.collect()
     st.approval_token = None
     st.approval_info = None
     st.writeback_result = None
