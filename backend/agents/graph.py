@@ -273,22 +273,56 @@ def build_promo_planner_graph(
             )
         prio_skus = sorted(set(prio_skus))
 
+        default_contracts = contracts_from_config(cfg, verified=True)
+
+        def _contracts_match_cache(ret_id: str, c: ContractTerms) -> bool:
+            dc = default_contracts.get(ret_id)
+            if dc is None:
+                return False
+            return (
+                abs(c.funding_share - dc.funding_share) < 1e-9
+                and abs(c.margin_floor - dc.margin_floor) < 1e-9
+                and abs(c.display_fee_inr - dc.display_fee_inr) < 1e-9
+                and abs(c.feature_fee_inr - dc.feature_fee_inr) < 1e-9
+                and list(c.allowed_depths) == list(dc.allowed_depths)
+                and list(c.blackout_weeks_in_quarter) == list(dc.blackout_weeks_in_quarter)
+            )
+
         def _score_one(ret_id: str) -> tuple[str, List[ScoredCandidate], List[ScoredCandidate]]:
             avoid_wks = sorted(set(st.spec.weeks_to_avoid) | set(comp_weeks_by_ret.get(ret_id, [])))
-            base_cands, _ = build_scored_candidates(
-                retailer_id=ret_id,
-                contract=adj_contracts[ret_id],
-                products_df=ctx["products_df"],
-                target_baseline=target_base,
-                uplift_model=uplift_model,
-                origin_week=origin_week,
-                risk_aversion_lambda=cfg.optimizer.risk_aversion_lambda,
-                weeks_to_avoid=avoid_wks,
-                depth_cap=st.spec.depth_cap,
-                excluded_skus=st.spec.excluded_skus,
-                n_mc_draws=n_mc_draws,
-                seed=cfg.seed,
-            )
+            base_cands = None
+            if precomputed_models is None and n_mc_draws == 60 and _contracts_match_cache(ret_id, adj_contracts[ret_id]):
+                cand_gz = Path("eval/reports/candidate_cache") / f"{ret_id}_{cache_key}.json.gz"
+                if cand_gz.exists():
+                    import gzip
+                    import json as _json
+                    with gzip.open(cand_gz, "rt", encoding="utf-8") as fh:
+                        raw_list = _json.load(fh)
+                    avoid_set = set(avoid_wks)
+                    excl_set = set(st.spec.excluded_skus or [])
+                    dcap = st.spec.depth_cap
+                    base_cands = [
+                        ScoredCandidate.model_validate(d)
+                        for d in raw_list
+                        if d["week_in_quarter"] not in avoid_set
+                        and d["sku"] not in excl_set
+                        and (dcap is None or d["depth"] <= dcap + 1e-9)
+                    ]
+            if base_cands is None:
+                base_cands, _ = build_scored_candidates(
+                    retailer_id=ret_id,
+                    contract=adj_contracts[ret_id],
+                    products_df=ctx["products_df"],
+                    target_baseline=target_base,
+                    uplift_model=uplift_model,
+                    origin_week=origin_week,
+                    risk_aversion_lambda=cfg.optimizer.risk_aversion_lambda,
+                    weeks_to_avoid=avoid_wks,
+                    depth_cap=st.spec.depth_cap,
+                    excluded_skus=st.spec.excluded_skus,
+                    n_mc_draws=n_mc_draws,
+                    seed=cfg.seed,
+                )
             if prio_skus:
                 prio_set = set(prio_skus)
                 lam = cfg.optimizer.risk_aversion_lambda
