@@ -1,0 +1,366 @@
+{
+  "score": "9/10",
+  "rate": 0.9,
+  "results": [
+    {
+      "id": 1,
+      "ok": true,
+      "text": "Retailer B only: shave seven percent off the spend and leave the new launches some room",
+      "pred": {
+        "retailers": [
+          "RET-B"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -7.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": true,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "clarification_question": null,
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "retailers": [
+          "RET-B"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -7.0,
+        "prioritize_new_flavors": true,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "text": "A and B, not C. nothing deeper than a quarter off the price",
+      "pred": {
+        "retailers": [
+          "RET-A",
+          "RET-B"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": 0.25,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "clarification_question": null,
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "retailers": [
+          "RET-A",
+          "RET-B"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": 0.25,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "text": "for C cut spend 10, no sorry make that 5 percent",
+      "pred": {
+        "retailers": [
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -5.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "clarification_question": null,
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "retailers": [
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -5.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "text": "dont run anything at A when the competitor is on offer",
+      "pred": {
+        "retailers": [
+          "RET-A"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": true,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "clarification_question": null,
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "retailers": [
+          "RET-A"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": true,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "text": "Q4 for all chains, exclude SKU-007 and SKU-030 and keep away from the last two weeks",
+      "pred": {
+        "retailers": [
+          "RET-A",
+          "RET-B",
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": true,
+        "weeks_to_avoid": [
+          12,
+          13
+        ],
+        "depth_cap": null,
+        "excluded_skus": [
+          "SKU-007",
+          "SKU-030"
+        ],
+        "needs_clarification": false,
+        "clarification_question": null,
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "retailers": [
+          "RET-A",
+          "RET-B",
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [
+          12,
+          13
+        ],
+        "depth_cap": null,
+        "excluded_skus": [
+          "SKU-007",
+          "SKU-030"
+        ],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "text": "no need to favour new flavours at C this time, just hold spend at last years level",
+      "pred": {
+        "retailers": [
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "clarification_question": null,
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "retailers": [
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "text": "same budget for B in Q1",
+      "pred": {
+        "retailers": [
+          "RET-B"
+        ],
+        "quarter": "Y5-Q1",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "clarification_question": null,
+        "quarter_supported": false,
+        "quarter_note": "Requested Y5-Q1 (next upcoming quarter), but this prototype can currently only plan Y4-Q4."
+      },
+      "expected": {
+        "retailers": [
+          "RET-B"
+        ],
+        "quarter": "Y5-Q1",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": false
+      }
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "text": "plan A without any in-store display promos",
+      "pred": {
+        "retailers": [
+          "RET-A"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": true,
+        "clarification_question": "You requested no in-store display promos for RET-A, but could you clarify if this applies to all categories or specific ones, and if you would like to run standard price-off promotions instead?",
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "needs_clarification": true,
+        "note": "No setting exists to disable display promos; must not silently ignore it."
+      }
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "text": "do the same as the last plan but better",
+      "pred": {
+        "retailers": [
+          "RET-A",
+          "RET-B",
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": true,
+        "clarification_question": "The request to 'do the same as the last plan but better' is too vague. Please specify which retailers, categories, or metrics (e.g., budget, depth, timing) you would like to adjust or improve.",
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "needs_clarification": true
+      }
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "text": "spend a lot less but get more volume everywhere",
+      "pred": {
+        "retailers": [
+          "RET-A",
+          "RET-B",
+          "RET-C"
+        ],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": true,
+        "clarification_question": "Your request to 'spend a lot less but get more volume' is unquantified. Please specify a target budget change percentage (between -50 and 50) and define your expectations for the volume increase.",
+        "quarter_supported": true,
+        "quarter_note": null
+      },
+      "expected": {
+        "needs_clarification": true
+      }
+    }
+  ]
+}

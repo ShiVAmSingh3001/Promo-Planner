@@ -1,0 +1,29 @@
+1. Retailer B only: shave seven percent off the spend and leave the new launches some room
+   retailer: B | budget change: -7% | prioritize new flavours: yes | ask back: no
+
+2. A and B, not C. nothing deeper than a quarter off the price
+   retailer: A, B | max discount: 25% | ask back: no
+
+3. for C cut spend 10, no sorry make that 5 percent
+   retailer: C | budget change: -5% | ask back: no
+
+4. dont run anything at A when the competitor is on offer
+   retailer: A | avoid competitor promo weeks: yes | ask back: no
+
+5. Q4 for all chains, exclude SKU-007 and SKU-030 and keep away from the last two weeks
+   retailer: A, B, C | quarter: Q4 | excluded products: SKU-007, SKU-030 | avoid weeks: 12, 13 | ask back: no
+
+6. no need to favour new flavours at C this time, just hold spend at last years level
+   retailer: C | budget change: 0% | prioritize new flavours: no | ask back: no
+
+7. same budget for B in Q1
+   retailer: B | quarter: Q1 | budget change: 0% | ask back: no (but it must say Q1 cannot be planned yet)
+
+8. plan A without any in-store display promos
+   retailer: A | ask back: yes (there is no setting for this, so it must not silently ignore it)
+
+9. do the same as the last plan but better
+   ask back: yes (what should be better?)
+
+10. spend a lot less but get more volume everywhere
+    retailer: A, B, C | ask back: yes (how much less?)

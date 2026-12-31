@@ -25,3 +25,10 @@ Inspecting cached live Gemini responses in `.llm_cache/` showed:
 - `infer_competitor_promo_weeks_from_last_year()` assumes last year's same-quarter competitor promo weeks (`week - 52`) and displays that assumption explicitly to the planner.
 - `solve_with_priority_cost()` solves both unprioritized and prioritized plans under identical hard constraints and reports the exact `priority_profit_cost_inr` using un-biased model `net_profit_mean`.
 - Parser prompt rule: omitted fields take defaults and are never a reason to ask back; bare `Q1`/`Q2`/`Q3` resolve to next upcoming `Y5-Q1`/`Y5-Q2`/`Y5-Q3` and explicitly note that only `Y4-Q4` is currently plannable in this prototype.
+
+## 4. Brand-new 10 unseen requests (live Gemini, zero changes after writing)
+Saved verbatim in `eval/genai/new_10_intents.txt` and `eval/genai/new_10_intents.json`:
+- **Score: `9 / 10` (`90%`)**
+- Passed `#1` (`-7%`, `prioritize_new_flavors=true`), `#2` (`"a quarter off"` → `0.25`), `#3` (self-correction `10 → 5%` → `-5%`), `#4` (`competitor is on offer`), `#6` (`no need to favour new flavours` → `false`), `#7` (`Q1` → `Y5-Q1`, `quarter_supported=false`), `#8` (unsupported `"without any in-store display promos"` → `needs_clarification=true` instead of silently ignoring), `#9`, `#10`.
+- **Single failure (`#5`):** `"Q4 for all chains, exclude SKU-007 and SKU-030 and keep away from the last two weeks"` got retailers/quarter/exclusions/`weeks_to_avoid=[12, 13]` right, but spuriously set `avoid_competitor_promo_weeks=true`.
+

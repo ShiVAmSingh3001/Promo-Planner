@@ -1,0 +1,139 @@
+{
+  "format_note": "10 brand-new unseen requests scored live WITHOUT modifying backend/llm/intent.py.",
+  "items": [
+    {
+      "id": 1,
+      "text": "Retailer B only: shave seven percent off the spend and leave the new launches some room",
+      "expected": {
+        "retailers": ["RET-B"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -7.0,
+        "prioritize_new_flavors": true,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 2,
+      "text": "A and B, not C. nothing deeper than a quarter off the price",
+      "expected": {
+        "retailers": ["RET-A", "RET-B"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": 0.25,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 3,
+      "text": "for C cut spend 10, no sorry make that 5 percent",
+      "expected": {
+        "retailers": ["RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -5.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 4,
+      "text": "dont run anything at A when the competitor is on offer",
+      "expected": {
+        "retailers": ["RET-A"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": true,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 5,
+      "text": "Q4 for all chains, exclude SKU-007 and SKU-030 and keep away from the last two weeks",
+      "expected": {
+        "retailers": ["RET-A", "RET-B", "RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [12, 13],
+        "depth_cap": null,
+        "excluded_skus": ["SKU-007", "SKU-030"],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 6,
+      "text": "no need to favour new flavours at C this time, just hold spend at last years level",
+      "expected": {
+        "retailers": ["RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": true
+      }
+    },
+    {
+      "id": 7,
+      "text": "same budget for B in Q1",
+      "expected": {
+        "retailers": ["RET-B"],
+        "quarter": "Y5-Q1",
+        "budget_change_pct": 0.0,
+        "prioritize_new_flavors": false,
+        "avoid_competitor_promo_weeks": false,
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false,
+        "quarter_supported": false
+      }
+    },
+    {
+      "id": 8,
+      "text": "plan A without any in-store display promos",
+      "expected": {
+        "needs_clarification": true,
+        "note": "No setting exists to disable display promos; must not silently ignore it."
+      }
+    },
+    {
+      "id": 9,
+      "text": "do the same as the last plan but better",
+      "expected": {
+        "needs_clarification": true
+      }
+    },
+    {
+      "id": 10,
+      "text": "spend a lot less but get more volume everywhere",
+      "expected": {
+        "needs_clarification": true
+      }
+    }
+  ]
+}
