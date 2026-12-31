@@ -1,0 +1,38 @@
+{
+  "RET-A": {
+    "summary_grounded": true,
+    "summary_fallback": false,
+    "summary_errors": [],
+    "summary_double_week": false,
+    "summary_text": "Review the upcoming promotional schedule for RET-A in Y4-Q4 carefully. Ensure that SKU-001 scheduled in Week 6 achieves its target volume and positive margin. Monitor the forecast range 5,179\u20136,315 closely alongside the trade spend allocated for SKU-033 in Week 6. Finally, verify that SKU-018 in Week 6, SKU-038 in Week 6, and SKU-019 in Week 6 align with the overall plan net profit goals without exceeding any budget constraints.",
+    "pitch_grounded": true,
+    "pitch_fallback": false,
+    "pitch_errors": [],
+    "pitch_double_week": false,
+    "pitch_text": "We are excited to partner with you on a robust promotional lineup featuring a total of 5 impactful activations designed to drive shopper engagement and category growth. For SKU-001, we will execute a price_off in Week 6 at a shelf price of \u20b945.90, with an anticipated volume of 5,692 units supported by a funding per unit of \u20b93.57 and a depth of 10%. Similarly, SKU-033 will feature a price_off in Week 6 at a shelf price of \u20b953.10, targeting 5,389 units with a funding per unit of \u20b94.13 and a depth of 10%. Shoppers will also benefit from the price_off for SKU-018 in Week 6 set at a shelf price of \u20b976.50, driving an expected 4,375 units backed by a funding per unit of \u20b95.95 and a depth of 10%. Additionally, SKU-038 is scheduled for a price_off in Week 6 at a shelf price of \u20b996.30, delivering 4,342 units with a funding per unit of \u20b97.49 and a depth of 10%. Finally, SKU-019 will run a price_off in Week 6 at a shelf price of \u20b950.40, yielding 5,892 units supported by a funding per unit of \u20b93.92 and a depth of 10%."
+  },
+  "RET-B": {
+    "summary_grounded": true,
+    "summary_fallback": false,
+    "summary_errors": [],
+    "summary_double_week": false,
+    "summary_text": "To optimize the trade promotion calendar for RET-B in Y4-Q4, examine the planned promotional spend and projected financial returns. Specifically, review SKU-001 scheduled in Week 6 alongside SKU-038 in Week 6, keeping a close eye on the forecast range 5,255\u20136,223. Ensure that total promotional investments remain aligned with overall targets while monitoring SKU-033 in Week 6 and SKU-018 in Week 6. Finally, assess SKU-001 in Week 9 to confirm that net profit and return on investment goals are met across all active promotions.",
+    "pitch_grounded": true,
+    "pitch_fallback": false,
+    "pitch_errors": [],
+    "pitch_double_week": false,
+    "pitch_text": "We are excited to partner with you for a series of high-impact promotions featuring a total of 5 planned executions designed to drive strong category growth and shopper engagement. First, SKU-001 will be highlighted in Week 6 utilizing a price_off promotion set at a shelf price of \u20b945.90, with an anticipated volume of 5,732 units. Concurrently in Week 6, we are featuring SKU-038 with a price_off mechanic at a shelf price of \u20b996.30, projected to move 4,694 units, alongside SKU-033 featuring a price_off approach at a shelf price of \u20b953.10 targeting 5,532 units, and SKU-018 leveraging a price_off mechanic at a shelf price of \u20b976.50 delivering an expected 4,381 units. Additionally, we will support a follow-up promotion for SKU-001 in Week 9 utilizing a price_off format at a shelf price of \u20b945.90, forecasted to achieve 4,042 units. These targeted promotional investments are structured to deliver strong shopper value and robust velocity across your stores."
+  },
+  "RET-C": {
+    "summary_grounded": true,
+    "summary_fallback": false,
+    "summary_errors": [],
+    "summary_double_week": false,
+    "summary_text": "The upcoming promotional schedule features an initial push for SKU-001 in Week 6 backed by a promotional depth of 10% and a spend of \u20b922,492, targeting an incremental return on investment of 88.9% with a forecast range 4,642\u20135,608. Following this, SKU-033 launches in Week 6 with a depth of 10% and a spend of \u20b924,654, projected to generate a return on investment of 67.9% alongside units totaling 4,939. Later in the period, SKU-001 runs in Week 13 using a depth of 10% and a trade spend of \u20b919,173 to secure a solid net profit of \u20b99,629. Subsequently, SKU-033 deploys in Week 13 at a depth of 10% and a spend of \u20b920,934, delivering a targeted return on investment of 54.1%. Finally, SKU-038 executes in Week 6 with a depth of 10% and a spend of \u20b934,395, capping off the schedule while maintaining overall trade spend within the total plan budget of \u20b9850,000 and achieving a cumulative net profit of \u20b9115,692.",
+    "pitch_grounded": true,
+    "pitch_fallback": false,
+    "pitch_errors": [],
+    "pitch_double_week": false,
+    "pitch_text": "We are excited to partner with you on a series of high-impact promotions featuring a total of 5 dynamic events designed to drive category growth. To kick things off, SKU-001 will be featured with a price_off promotion at a shelf price of \u20b945.90 in Week 6, backed by robust forecasted units to maximize basket size. Running concurrently in Week 6, SKU-033 will also adopt a price_off approach at a shelf price of \u20b953.10, followed by SKU-001 utilizing a price_off mechanic at a shelf price of \u20b945.90 in Week 13. As we move later in the schedule, SKU-033 will feature a price_off promotion at a shelf price of \u20b953.10 in Week 13, and SKU-038 will implement a price_off mechanic at a shelf price of \u20b996.30 in Week 6. These carefully planned promotions are tailored to engage shoppers and deliver exceptional sales velocity."
+  }
+}

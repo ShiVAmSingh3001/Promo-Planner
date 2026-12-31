@@ -134,3 +134,14 @@ optimizer:
   risk_aversion_lambda: 0.5
   max_solver_seconds: 30
   max_check_rounds: 3
+  new_flavor_bonus_inr: 5000.0
+
+new_flavor_skus:
+  - "SKU-005"
+  - "SKU-010"
+  - "SKU-015"
+  - "SKU-020"
+  - "SKU-025"
+  - "SKU-030"
+  - "SKU-035"
+  - "SKU-040"

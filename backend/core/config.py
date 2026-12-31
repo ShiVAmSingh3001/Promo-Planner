@@ -89,6 +89,7 @@ class OptimizerConfig(BaseModel):
     risk_aversion_lambda: float = Field(ge=0.0)
     max_solver_seconds: int = Field(gt=0)
     max_check_rounds: int = Field(gt=0, le=10)
+    new_flavor_bonus_inr: float = Field(default=5000.0, ge=0.0)
 
 
 class AppConfig(BaseModel):
@@ -98,6 +99,7 @@ class AppConfig(BaseModel):
     categories: List[CategoryConfig]
     effects: EffectsConfig
     optimizer: OptimizerConfig
+    new_flavor_skus: List[str] = Field(default_factory=list)
 
     @field_validator("retailers")
     @classmethod

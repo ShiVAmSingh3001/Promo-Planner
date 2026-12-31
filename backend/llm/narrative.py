@@ -150,10 +150,10 @@ def validate_narrative_draft(
     for ret in allowed_retailers:
         stripped = re.sub(rf"\b{re.escape(ret)}\b", " ", stripped)
 
-    # 6. Reject any remaining digits or currency/percent symbols
+    # 6. Reject any remaining digits or currency/percent symbols (never match plain punctuation)
     if re.search(r"[\d%₹]", stripped) or re.search(r"\bRs\.", stripped, flags=re.IGNORECASE):
-        bad = re.findall(r"(?:Rs\.?\s*)?[\d.,%₹]+", stripped)
-        errors.append(f"Literal number/symbol outside placeholder: {bad[:5]}")
+        bad = re.findall(r"(?:Rs\.?\s*\d[\d.,]*|\d[\d.,]*|%|₹)", stripped)
+        errors.append(f"Literal number/symbol outside placeholder: {bad[:8]}")
 
     # 7. Reject banned quantity/number words ("one" allowed as ordinary English)
     words = re.findall(r"[a-z]+", stripped.lower())
@@ -233,9 +233,13 @@ def generate_planner_summary(
     template = _planner_template(payload, ph)
 
     sys_inst = (
-        "Write a concise planner-facing summary for a trade promotion calendar. "
-        "NEVER write any literal numbers, percentages, currency symbols, or number words "
-        "(except 'one' as ordinary English). Use ONLY the provided {{placeholder}} keys. "
+        "Write a concise planner-facing paragraph (3 to 5 sentences, no numbered bullets) for a trade promotion calendar. "
+        "NEVER write any literal numbers, digits, percentages, currency symbols, or number words "
+        "(such as two, three, four, five, ten, ninety; 'one' as ordinary English is fine). "
+        "Use ONLY the provided {{placeholder}} keys with exact double braces. "
+        "IMPORTANT: (1) NEVER write 'P10-P90' — say 'forecast range {{evt_1.p10_p90}}'. "
+        "(2) NEVER write 'Event One', 'Event Two', 'Event Three', etc. — refer to events directly by {{evt_1.sku}}, {{evt_2.sku}}, etc. "
+        "(3) {{evt_i.week}} ALREADY expands to 'Week N', so write 'in {{evt_1.week}}' (NEVER 'week {{evt_1.week}}'). "
         f"Allowed placeholder keys: {sorted(ph.keys())}. "
         f"Allowed SKU codes: {sorted(skus)}. Allowed weeks: {sorted(weeks)}. "
         f"Allowed quarters: {sorted(quarters)}. Allowed review IDs: {sorted(reviews)}."
@@ -323,10 +327,13 @@ def generate_retailer_pitch(
     # Prompt receives ONLY allowlisted fields (never cost, wholesale, margin, profit, ROI)
     safe_json = json.dumps(safe_payload.model_dump(), indent=2)
     sys_inst = (
-        "Write a concise retailer-facing pitch summarizing the proposed promotions. "
+        "Write a concise retailer-facing pitch paragraph (no numbered bullets) summarizing the proposed promotions. "
         "NEVER mention internal cost, margin, wholesale price, or ROI. "
-        "NEVER write literal numbers, percentages, currency symbols, or number words "
-        "(except 'one' as ordinary English). Use ONLY the provided {{placeholder}} keys. "
+        "NEVER write any literal numbers, digits, percentages, currency symbols, or number words "
+        "(such as two, three, four, five; 'one' as ordinary English is fine). "
+        "Use ONLY the provided {{placeholder}} keys with exact double braces. "
+        "IMPORTANT: (1) NEVER write 'Event One', 'Event Two', 'Event Three', etc. — refer to items directly by {{p_1.sku}}, {{p_2.sku}}, etc. "
+        "(2) {{p_i.week}} ALREADY expands to 'Week N', so write 'in {{p_1.week}}' (NEVER 'week {{p_1.week}}'). "
         f"Allowed keys: {sorted(ph.keys())}."
     )
     prompt = f"Allowed pitch keys: {sorted(ph.keys())}\nAllowlisted schedule metadata:\n{safe_json}"

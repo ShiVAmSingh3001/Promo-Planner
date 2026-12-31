@@ -265,3 +265,69 @@ def test_retailer_pitch_payload_strict_allowlist(tmp_path: Path):
     prompt_low = captured_prompts[0].lower()
     for secret_term in ("unit_cost", "wholesale_price", "unit_margin", "net_profit", "igp", "roi"):
         assert secret_term not in prompt_low
+
+
+def test_validator_does_not_flag_stray_comma_and_stays_strict():
+    ph = {"plan.net_profit": "₹10,000"}
+    # Plain comma must not be flagged; literal digits/words must still fail
+    assert validate_narrative_draft(
+        "Profit is {{plan.net_profit}}, and one event leads.", ph, set(), set(), {"Y4-Q4"}, set(), {"RET-A"}
+    ) == []
+    errs = validate_narrative_draft(
+        "Profit is {{plan.net_profit}}, P10-P90 shown, plus two more.", ph, set(), set(), {"Y4-Q4"}, set(), {"RET-A"}
+    )
+    assert any("10" in e and "," not in e.replace("10", "").replace("90", "").replace(" ", "").split("[")[-1].replace(",", "", 1) for e in errs)
+    assert any("two" in e for e in errs)
+
+
+def test_intent_new_flavors_competitor_and_bare_quarter(tmp_path: Path):
+    c = _mock_client(tmp_path)
+    s1 = parse_intent(
+        "hold the budget, push new flavors and avoid weeks when competitor is running promos, retailer B",
+        llm_client=c,
+    )
+    assert s1.retailers == ["RET-B"]
+    assert s1.prioritize_new_flavors is True
+    assert s1.avoid_competitor_promo_weeks is True
+    assert s1.priority_skus == []  # never puts "new flavors" inside priority_skus
+
+    s2 = parse_intent("pls plan Q1 for retailer A", llm_client=c)
+    assert s2.retailers == ["RET-A"]
+    assert s2.quarter == "Y5-Q1"
+    assert s2.quarter_supported is False
+    assert s2.quarter_note is not None and "Y4-Q4" in s2.quarter_note
+
+    s3 = parse_intent("RET-C next quarter, keep spend flat", llm_client=c)
+    assert s3.quarter == "Y4-Q4"
+    assert s3.quarter_supported is True
+
+
+def test_competitor_promo_weeks_and_priority_profit_cost():
+    from backend.core.config import load_config
+    from backend.data.store import load_table
+    from backend.opt.candidates import infer_competitor_promo_weeks_from_last_year
+    from backend.opt.rules_baseline import contracts_from_config
+    from backend.opt.solver import solve_with_priority_cost
+    from tests.test_phase4_optimizer import _cand
+
+    cfg = load_config("config.yaml")
+    assert len(cfg.new_flavor_skus) > 0
+    sales_df = load_table("sales_weekly", cfg.data.output_dir)
+    wks, msg = infer_competitor_promo_weeks_from_last_year(sales_df, origin_week=195, horizon_weeks=13)
+    assert "unknown" in msg.lower()
+    assert all(1 <= w <= 13 for w in wks)
+
+    contract = contracts_from_config(cfg, verified=True)["RET-A"].model_copy(
+        update={"slot_limit_per_week": 1, "quarterly_budget_inr": 100_000.0}
+    )
+    c_best = _cand("C1", "SKU-001", "SG-1", 4, net=9000.0, spend=10_000.0)
+    c_new = _cand("C2", "SKU-005", "SG-2", 4, net=6000.0, spend=10_000.0)
+    c_new_prio = c_new.model_copy(update={"risk_adjusted_score": c_new.risk_adjusted_score + 5000.0})
+
+    out = solve_with_priority_cost(
+        "RET-A", [c_best, c_new], [c_best, c_new_prio], contract
+    )
+    assert out["prioritized_open_violations"] == 0
+    assert out["prioritized_plan"].selected_events[0].sku == "SKU-005"
+    assert out["priority_profit_cost_inr"] == pytest.approx(3000.0)
+

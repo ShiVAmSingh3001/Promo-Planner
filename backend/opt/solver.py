@@ -349,3 +349,45 @@ def solve_retailer_plan(
         runtime_seconds=runtime,
         inject_fault=inject_fault,
     )
+
+
+def solve_with_priority_cost(
+    retailer_id: str,
+    base_candidates: List[ScoredCandidate],
+    prioritized_candidates: List[ScoredCandidate],
+    contract: ContractTerms,
+    max_check_rounds: int = 3,
+    time_limit_seconds: int = 30,
+    budget_override_inr: Optional[float] = None,
+) -> Dict[str, object]:
+    """Solve both unprioritized and prioritized plans under identical hard constraints.
+
+    Reports the exact profit cost of applying soft priorities using un-biased
+    model net_profit_mean (never counts the soft bonus as profit).
+    """
+    base_plan = solve_retailer_plan(
+        retailer_id=retailer_id,
+        candidates=base_candidates,
+        contract=contract,
+        max_check_rounds=max_check_rounds,
+        time_limit_seconds=time_limit_seconds,
+        budget_override_inr=budget_override_inr,
+    )
+    prio_plan = solve_retailer_plan(
+        retailer_id=retailer_id,
+        candidates=prioritized_candidates,
+        contract=contract,
+        max_check_rounds=max_check_rounds,
+        time_limit_seconds=time_limit_seconds,
+        budget_override_inr=budget_override_inr,
+    )
+    profit_cost = round(base_plan.expected_net_profit_inr - prio_plan.expected_net_profit_inr, 2)
+    return {
+        "retailer": retailer_id,
+        "base_plan": base_plan,
+        "prioritized_plan": prio_plan,
+        "base_net_profit_inr": base_plan.expected_net_profit_inr,
+        "prioritized_net_profit_inr": prio_plan.expected_net_profit_inr,
+        "priority_profit_cost_inr": profit_cost,
+        "prioritized_open_violations": len(prio_plan.open_violations),
+    }

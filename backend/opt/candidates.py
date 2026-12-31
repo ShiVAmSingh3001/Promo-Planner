@@ -156,6 +156,50 @@ def fit_models_for_quarter(
     return target_ret_sku, uplift_model
 
 
+def infer_competitor_promo_weeks_from_last_year(
+    sales_df: pd.DataFrame,
+    origin_week: int,
+    horizon_weeks: int = 13,
+    retailer_id: Optional[str] = None,
+    sku_share_threshold: float = 0.15,
+) -> Tuple[List[int], str]:
+    """Infer competitor promo weeks from last year's same quarter (week - 52).
+
+    Future competitor promos are unknown at planning time; this explicitly
+    documents the assumption shown to the planner.
+    """
+    src_start = origin_week - 52
+    src_end = src_start + horizon_weeks
+    sub = sales_df[(sales_df["week"] >= src_start) & (sales_df["week"] < src_end)].copy()
+    if retailer_id is not None:
+        sub = sub[sub["retailer"] == retailer_id]
+    if sub.empty:
+        return [], "No prior-year competitor price history available; no competitor weeks avoided."
+
+    # Reference regular competitor price from history strictly before origin_week
+    hist = sales_df[sales_df["week"] < origin_week]
+    if retailer_id is not None:
+        hist = hist[hist["retailer"] == retailer_id]
+    ref_comp = hist.groupby("sku")["competitor_price"].quantile(0.95).to_dict()
+
+    sub["ref_comp"] = sub["sku"].map(ref_comp).fillna(sub["competitor_price"])
+    sub["is_comp_promo"] = (sub["competitor_price"] < sub["ref_comp"] * 0.98).astype(int)
+    wk_share = sub.groupby("week")["is_comp_promo"].mean().to_dict()
+
+    avoid_wks: List[int] = []
+    for wk_in_q in range(1, horizon_weeks + 1):
+        src_w = src_start + wk_in_q - 1
+        if float(wk_share.get(src_w, 0.0)) >= sku_share_threshold:
+            avoid_wks.append(wk_in_q)
+
+    msg = (
+        f"Future competitor promos are unknown; assumed last year's same-quarter "
+        f"competitor promo weeks (threshold {int(sku_share_threshold * 100)}% of SKUs discounted): "
+        f"{avoid_wks if avoid_wks else 'none'}."
+    )
+    return avoid_wks, msg
+
+
 def build_scored_candidates(
     retailer_id: str,
     contract: ContractTerms,
@@ -169,7 +213,7 @@ def build_scored_candidates(
     depth_cap: Optional[float] = None,
     excluded_skus: Optional[List[str]] = None,
     priority_skus: Optional[List[str]] = None,
-    priority_bonus_multiplier: float = 1.0,
+    priority_bonus_inr: float = 0.0,
     n_mc_draws: int = 100,
     seed: int = 42,
 ) -> Tuple[List[ScoredCandidate], Dict[str, int]]:
@@ -306,9 +350,10 @@ def build_scored_candidates(
                         dip_units=dip_units,
                         cannibalization_margin_lost=cannib_margin,
                     )
+                    # Soft priority bonus affects ONLY solver objective score — never predicted net_profit or constraints
                     score = iv.net_profit.mean - risk_aversion_lambda * iv.net_profit.std
-                    if sku in prio_set and priority_bonus_multiplier != 1.0:
-                        score = score * priority_bonus_multiplier
+                    if sku in prio_set and priority_bonus_inr > 0.0:
+                        score = score + priority_bonus_inr
 
                     cand_id = f"{retailer_id}-{sku}-W{wk_in_q:02d}-D{int(round(depth * 100))}-{sup_label[:3].upper()}"
                     candidates.append(
