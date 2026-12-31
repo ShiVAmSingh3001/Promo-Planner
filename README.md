@@ -1,5 +1,7 @@
 # Promo Planner — Multi-Agent CPG Trade Promotion Planning
 
+**Live Demo:** https://promo-planner-eosin.vercel.app/ *(first load may take ~30–50s if the free-tier backend is waking from sleep)*
+
 A working, end-to-end prototype for **Case Study 1: CPG Trade Promotion Planning** (`docs/case_study_1.md`). Given a planner's natural-language request, the system proposes next quarter's trade promotion calendar per retailer with **P10–P90 forecast intervals**, **consistent ROI**, **pure-Python rationale**, and an **independent PASS/FAIL check across all 8 retailer contract rules**. A **category manager** must approve before anything is written to the mock retailer TPM system.
 
 > **Honest Headline:** All data, contracts, and reviews are **synthetic** (40 SKUs × 3 retailers × 10 stores × 208 weeks). On Y4-Q4 rolling-origin backtests, forecasting beats the simulated planner by **`+20.95` WAPE points** (`5.84%` vs `26.79%`) with **`0/50`** constraint violations. However, the model's profit estimate is **too optimistic** (`+₹4.30L` model vs **`+₹22,833`** true net profit = **`18.0%`** of the `+₹1,27,018` perfect-knowledge oracle; **`+₹65.65`** true profit on the guarded new-flavour demo scenario). **Controlled store tests are required before real rollout.**
