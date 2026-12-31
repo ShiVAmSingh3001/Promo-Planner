@@ -195,29 +195,7 @@ Starts cleanly with `LLM_PROVIDER=mock` and `SHADOW_MODE=true`.
 
 ---
 
-## 7. Deploying Online (Vercel + Backend Container)
-
-**Can you deploy the whole app on Vercel?**
-- **Frontend (`frontend/`):** **Yes!** Vercel is ideal for Vite/React builds.
-- **Backend (`backend/api/main.py`):** **No — do not put the Python backend on Vercel Serverless.**
-  1. Vercel serverless functions have a read-only/ephemeral filesystem, so SQLite (`agent_state.db`), `model_cache/`, and logs will fail or reset.
-  2. `lightgbm` + `ortools` + `pandas` + `langgraph` exceed Vercel's 250 MB serverless bundle limit.
-  3. Cold/cached LangGraph runs (~31s) risk serverless timeouts.
-
-**Recommended Split:**
-1. **Backend** → **Render**, **Railway**, or **Fly.io** using `Dockerfile.backend` with a **persistent disk** mounted at `/app/data` and `/app/logs` (run `python -m backend.data.generator` once on startup if `/app/data/generated/promo_planner.db` is missing, since `data/generated/` is git-ignored!).
-2. **Frontend** → **Vercel** (set Root Directory = `frontend`, Build Command = `npm run build`, Output = `dist`, and proxy `/api/*` to your backend URL via `vercel.json`).
-
-**Deployment Precautions:**
-- Set `GEMINI_API_KEY` and a strong random `APPROVAL_SECRET` as **server env vars** (never `VITE_*`, never in Git).
-- Rotate any API key that was ever pasted in chat.
-- Keep `LLM_PROVIDER=mock` and `SHADOW_MODE=true` by default on public URLs so visitors don't burn API quota.
-- Restrict CORS `allow_origins` in `backend/api/main.py` to your Vercel domain.
-- Remember the header role switch is for **demo purposes only** — do not upload real company data without real SSO/auth.
-
----
-
-## 8. Repository Structure & Key Docs
+## 7. Repository Structure & Key Docs
 - `backend/` — `core/` (`money.py`, `constraints.py`), `data/`, `ml/`, `opt/` (`candidates.py`, `solver.py`, `model_cache.py`), `llm/`, `agents/`, `api/`
 - `frontend/` — React 19 + Vite + TypeScript + Tailwind + Recharts (5 screens)
 - `eval/` — `gate.py` (50 scenarios), ground-truth & oracle evals, live Gemini evals, `build_ppt.py`
@@ -225,6 +203,6 @@ Starts cleanly with `LLM_PROVIDER=mock` and `SHADOW_MODE=true`.
 - `Promo_Planner_Case_Study_1.pptx` — 16-slide presentation with charts, workflows & Q&A
 - `docs/` — [`SPEC.md`](docs/SPEC.md) · [`case_study_1.md`](docs/case_study_1.md) · [`TRACEABILITY.md`](docs/TRACEABILITY.md) · [`AGENT_GRAPH.md`](docs/AGENT_GRAPH.md) · [`PHASE4_DIAGNOSIS.md`](docs/PHASE4_DIAGNOSIS.md) · [`PHASE5_NOTES.md`](docs/PHASE5_NOTES.md) · [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) · [`PHASE9_AUDIT_AND_DEMO.md`](docs/PHASE9_AUDIT_AND_DEMO.md)
 
-## 9. Honest Limitations & Interview Rubric Self-Audit
+## 8. Limitations & Evaluation Summary
 - **Rubric self-score:** **`3.58 / 4.0`** (Problem `3.5`, Logic `4.0`, ML `3.0`, GenAI `3.5`, Agentic `4.0`, Deployment `3.5`).
 - **Biggest limitation:** Profit forecast optimism (`+₹4.11L` model vs `+₹65.65` true on the guarded new-flavour demo plan). Next step: full LightGBM de-trending redesign + controlled store tests before committing real trade spend.
