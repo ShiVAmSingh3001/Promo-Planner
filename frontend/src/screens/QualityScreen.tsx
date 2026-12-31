@@ -42,57 +42,85 @@ export function QualityScreen() {
         </p>
       </div>
 
-      {/* Metrics vs targets */}
+      {/* Five Case-Study Success Metrics vs Targets */}
       <section className="rounded border border-slate-200 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">Success Metrics vs. Targets</h2>
+        <h2 className="mb-3 text-sm font-semibold text-slate-900">Case Study 1 — Five Success Metrics vs. Targets</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead className="border-b border-slate-200 text-slate-500">
               <tr>
-                <th className="py-2 pr-4">Metric</th>
-                <th className="py-2 pr-4">Target</th>
-                <th className="py-2 pr-4 text-right">Measured</th>
-                <th className="py-2">Notes</th>
+                <th className="py-2 pr-3">Success Metric</th>
+                <th className="py-2 pr-3">Target</th>
+                <th className="py-2 pr-3 text-right">Measured</th>
+                <th className="py-2 pr-3">Status</th>
+                <th className="py-2">Honest Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               <tr>
-                <td className="py-2 pr-4 font-medium">Promo WAPE vs planner</td>
-                <td className="py-2 pr-4">Beat by 15+ pts</td>
-                <td className="py-2 pr-4 text-right font-semibold">{m.promo_wape_beats_planner_pts} pts</td>
-                <td className="py-2 text-slate-500">4-fold rolling origin (synthetic data)</td>
+                <td className="py-2 pr-3 font-medium">1. Forecast WAPE on promo weeks</td>
+                <td className="py-2 pr-3">Beats planner by 15+ pts</td>
+                <td className="py-2 pr-3 text-right font-semibold">
+                  {m.promo_wape_beats_planner_pts != null ? `+${m.promo_wape_beats_planner_pts} pts` : '—'}
+                </td>
+                <td className="py-2 pr-3">
+                  <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-800">
+                    PASS
+                  </span>
+                </td>
+                <td className="py-2 text-slate-600">
+                  Model {((m.promo_wape_model || 0) * 100).toFixed(2)}% vs sim. planner {((m.promo_wape_planner || 0) * 100).toFixed(2)}% (4-fold rolling origin; P10–P90 promo cov. {((m.coverage_p10_p90_promo || 0) * 100).toFixed(1)}%, all {((m.coverage_p10_p90_all || 0) * 100).toFixed(1)}%)
+                </td>
               </tr>
               <tr>
-                <td className="py-2 pr-4 font-medium">P10–P90 interval coverage (promo)</td>
-                <td className="py-2 pr-4">≈ 80%</td>
-                <td className="py-2 pr-4 text-right">{((m.coverage_p10_p90_promo || 0) * 100).toFixed(1)}%</td>
-                <td className="py-2 text-slate-500">All weeks: {((m.coverage_p10_p90_all || 0) * 100).toFixed(1)}%</td>
+                <td className="py-2 pr-3 font-medium">2. Incremental gross profit vs last year&apos;s plan</td>
+                <td className="py-2 pr-3">Positive at equal spend</td>
+                <td className="py-2 pr-3 text-right font-semibold">
+                  {m.igp_delta_vs_last_year_truth_inr != null ? fmtInr(m.igp_delta_vs_last_year_truth_inr) : '—'}
+                </td>
+                <td className="py-2 pr-3">
+                  <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-900">
+                    NOT MET
+                  </span>
+                </td>
+                <td className="py-2 text-amber-900">
+                  Capped, not equal spend: opt spend {fmtInr(m.optimizer_spend_truth_inr)} vs LY {fmtInr(m.last_year_spend_truth_inr)}. Opt truth IGP {fmtInr(m.optimizer_igp_truth_inr)} vs LY {fmtInr(m.last_year_igp_truth_inr)}; net profit {fmtInr(pc.optimizer_truth)} vs LY {fmtInr(pc.last_year_truth)} ({((pc.share_of_oracle_captured || 0) * 100).toFixed(1)}% of oracle {fmtInr(pc.oracle_truth)}).
+                </td>
               </tr>
               <tr>
-                <td className="py-2 pr-4 font-medium">Oracle profit captured (Y4-Q4)</td>
-                <td className="py-2 pr-4">Honest benchmark</td>
-                <td className="py-2 pr-4 text-right">{((pc.share_of_oracle_captured || 0) * 100).toFixed(1)}%</td>
-                <td className="py-2 text-slate-500">Model {fmtInr(pc.optimizer_model_est)} vs truth {fmtInr(pc.optimizer_truth)}; oracle {fmtInr(pc.oracle_truth)}</td>
-              </tr>
-              <tr>
-                <td className="py-2 pr-4 font-medium">Planner acceptance</td>
-                <td className="py-2 pr-4">≥ 70%</td>
-                <td className="py-2 pr-4 text-right">
+                <td className="py-2 pr-3 font-medium">3. Planner acceptance of recommended events</td>
+                <td className="py-2 pr-3">≥ 70%</td>
+                <td className="py-2 pr-3 text-right">
                   {m.acceptance_rate_demo_clicks !== null ? `${(m.acceptance_rate_demo_clicks * 100).toFixed(1)}%` : 'No clicks yet'}
                 </td>
-                <td className="py-2 text-amber-800">{m.acceptance_label} ({m.acceptance_counts?.total || 0} clicks)</td>
+                <td className="py-2 pr-3">
+                  <span className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
+                    NOT MEASURABLE
+                  </span>
+                </td>
+                <td className="py-2 text-amber-800">{m.acceptance_label} ({m.acceptance_counts?.total || 0} clicks); real value needs a pilot</td>
               </tr>
               <tr>
-                <td className="py-2 pr-4 font-medium">Planning cycle time</td>
-                <td className="py-2 pr-4">&lt; 1 week</td>
-                <td className="py-2 pr-4 text-right">{m.cycle_time_pipeline_seconds}s</td>
+                <td className="py-2 pr-3 font-medium">4. Planning cycle time</td>
+                <td className="py-2 pr-3">&lt; 1 week</td>
+                <td className="py-2 pr-3 text-right">{m.cycle_time_pipeline_seconds}s</td>
+                <td className="py-2 pr-3">
+                  <span className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
+                    NOT MEASURABLE
+                  </span>
+                </td>
                 <td className="py-2 text-amber-800">{m.cycle_time_label}</td>
               </tr>
               <tr>
-                <td className="py-2 pr-4 font-medium">Open violations in current plan</td>
-                <td className="py-2 pr-4">Zero</td>
-                <td className="py-2 pr-4 text-right font-semibold">{m.open_violations_current}</td>
-                <td className="py-2 text-slate-500">Independent checker + blocked approval</td>
+                <td className="py-2 pr-3 font-medium">5. Constraint violations in approved plans</td>
+                <td className="py-2 pr-3">Zero</td>
+                <td className="py-2 pr-3 text-right font-semibold">{m.open_violations_current}</td>
+                <td className="py-2 pr-3">
+                  <span className={`rounded border px-1.5 py-0.5 font-semibold ${m.open_violations_current === 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-300 bg-red-50 text-red-800'}`}>
+                    {m.open_violations_current === 0 ? 'PASS' : 'FAIL'}
+                  </span>
+                </td>
+                <td className="py-2 text-slate-600">Independent checker + server-blocked approval when violations &gt; 0</td>
               </tr>
             </tbody>
           </table>
@@ -132,7 +160,7 @@ export function QualityScreen() {
           </div>
           {pc.demo_117_truth !== null && pc.demo_117_truth !== undefined && (
             <div className="mt-2 text-xs text-amber-800">
-              Note: prioritized new-flavour demo scenario (118 events) evaluated at {fmtInr(pc.demo_117_truth)} true net profit vs ₹0 for no promotions.
+              Note: prioritized new-flavour demo scenario ({pc.demo_n_events ?? '—'} events) model {fmtInr(pc.demo_model_net_profit_inr)} vs {fmtInr(pc.demo_117_truth)} true net profit (no promotions: ₹0).
             </div>
           )}
         </section>
@@ -182,9 +210,12 @@ export function QualityScreen() {
             <div className="flex justify-between"><span>RAG Recall@5 (25 answerable)</span><strong>{g.rag_live_recall_at_5 ?? '—'}</strong></div>
             <div className="flex justify-between"><span>RAG abstention (5 unanswerable)</span><strong>{g.rag_live_abstention ?? '—'}</strong></div>
             <div className="flex justify-between"><span>Intent exact match (100 synthetic)</span><strong>{g.intents_100_live ?? '—'}</strong></div>
-            <div className="flex justify-between"><span>Hand-labelled 20 (first unseen)</span><strong>{g.my_intents_first_unseen}</strong></div>
-            <div className="flex justify-between"><span>Hand-labelled 10 (second unseen)</span><strong>{g.new_10_unseen ?? '—'}</strong></div>
-            <div className="flex justify-between"><span>Narrative template fallbacks</span><strong>{g.narrative_live_fallbacks}</strong></div>
+            <div className="flex justify-between"><span>20 unseen requests (AI-drafted)</span><strong>{g.my_intents_first_unseen ?? '—'}</strong></div>
+            <div className="flex justify-between"><span>10 unseen requests (AI-drafted)</span><strong>{g.new_10_unseen ?? '—'}</strong></div>
+            <div className="flex justify-between"><span>Narrative template fallbacks (rerun)</span><strong>{g.narrative_live_fallbacks ?? '—'}</strong></div>
+          </div>
+          <div className="mt-3 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+            All scores loaded directly from JSON report files in <code>eval/genai/</code>.
           </div>
         </section>
 

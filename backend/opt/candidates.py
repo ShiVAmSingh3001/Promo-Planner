@@ -10,6 +10,7 @@ Never reads data/ground_truth/.
 
 from __future__ import annotations
 
+import hashlib
 import math
 from typing import Dict, List, Optional, Tuple
 
@@ -318,7 +319,8 @@ def build_scored_candidates(
                         lag2_discount_log=0.0,
                         comp_log_price_ratio=0.0,
                     )
-                    cand_seed = seed + hash((retailer_id, sku, wk, round(depth, 3), sup_label)) % 100000
+                    seed_key = f"{retailer_id}|{sku}|{wk}|{depth:.3f}|{sup_label}".encode("utf-8")
+                    cand_seed = seed + (int.from_bytes(hashlib.sha256(seed_key).digest()[:8], "big") % 100000)
                     iv = sample_event_intervals(
                         uplift_model=uplift_model,
                         retailer=retailer_id,
@@ -350,10 +352,12 @@ def build_scored_candidates(
                         dip_units=dip_units,
                         cannibalization_margin_lost=cannib_margin,
                     )
-                    # Soft priority bonus affects ONLY solver objective score — never predicted net_profit or constraints
-                    score = iv.net_profit.mean - risk_aversion_lambda * iv.net_profit.std
-                    if sku in prio_set and priority_bonus_inr > 0.0:
-                        score = score + priority_bonus_inr
+                    # Soft priority bonus affects ONLY solver objective score — never predicted net_profit or constraints.
+                    # Guard: only favour events that already have positive risk-adjusted score (mean - lambda*std > 0).
+                    base_score = iv.net_profit.mean - risk_aversion_lambda * iv.net_profit.std
+                    score = base_score
+                    if sku in prio_set and priority_bonus_inr > 0.0 and base_score > 0.0:
+                        score = base_score + priority_bonus_inr
 
                     cand_id = f"{retailer_id}-{sku}-W{wk_in_q:02d}-D{int(round(depth * 100))}-{sup_label[:3].upper()}"
                     candidates.append(

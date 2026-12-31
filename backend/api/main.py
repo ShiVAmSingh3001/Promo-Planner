@@ -726,6 +726,45 @@ def api_quality() -> Dict[str, Any]:
 
     live_genai = json.loads(Path("eval/genai/live_eval_report.json").read_text(encoding="utf-8")) if Path("eval/genai/live_eval_report.json").exists() else {}
     new10 = json.loads(Path("eval/genai/new_10_intents_report.json").read_text(encoding="utf-8")) if Path("eval/genai/new_10_intents_report.json").exists() else {}
+    narr_rerun = json.loads(Path("eval/genai/live_narrative_rerun.json").read_text(encoding="utf-8")) if Path("eval/genai/live_narrative_rerun.json").exists() else {}
+
+    # Compute narrative rerun fallback counts strictly from report file
+    narr_total = 0
+    narr_fallbacks = 0
+    for rinfo in narr_rerun.values():
+        if isinstance(rinfo, dict):
+            if "summary_fallback" in rinfo:
+                narr_total += 1
+                narr_fallbacks += int(bool(rinfo["summary_fallback"]))
+            if "pitch_fallback" in rinfo:
+                narr_total += 1
+                narr_fallbacks += int(bool(rinfo["pitch_fallback"]))
+
+    # Compute optimizer ground-truth IGP and trade spend sums strictly from phase4_eval_summary.json
+    p4_by_ret = p4.get("full_budget_by_retailer", {})
+    opt_igp_truth = (
+        round(sum(float(v.get("ground_truth", {}).get("true_igp_inr", 0.0)) for v in p4_by_ret.values()), 2)
+        if p4_by_ret else None
+    )
+    opt_spend_truth = (
+        round(sum(float(v.get("ground_truth", {}).get("true_trade_spend_inr", 0.0)) for v in p4_by_ret.values()), 2)
+        if p4_by_ret else None
+    )
+    ly_gt = p4.get("comparison_totals", {}).get("last_year_all_ground_truth", {})
+    ly_igp_truth = ly_gt.get("true_igp_inr")
+    ly_spend_truth = ly_gt.get("true_trade_spend_inr")
+    igp_delta_vs_ly = (
+        round(opt_igp_truth - float(ly_igp_truth), 2)
+        if opt_igp_truth is not None and ly_igp_truth is not None else None
+    )
+
+    my20 = live_genai.get("my_intents_20_live", {})
+    my20_label = (
+        f"{my20.get('exact_match_strict')}/{my20.get('n_intents')} "
+        f"({round(float(my20.get('exact_match_strict_rate', 0.0)) * 100):.0f}% strict, "
+        f"{my20.get('exact_match_quarter_normalized')}/{my20.get('n_intents')} q-norm)"
+        if my20.get("n_intents") else None
+    )
 
     # Real UI clicks ONLY for acceptance rate
     overrides = store.list_overrides()
@@ -762,6 +801,12 @@ def api_quality() -> Dict[str, Any]:
             "promo_wape_naive": p3.get("metrics", {}).get("promo_wape_seasonal_naive"),
             "coverage_p10_p90_promo": p3.get("metrics", {}).get("coverage_p10_p90_promo"),
             "coverage_p10_p90_all": p3.get("metrics", {}).get("coverage_p10_p90_all"),
+            "last_year_igp_truth_inr": ly_igp_truth,
+            "last_year_spend_truth_inr": ly_spend_truth,
+            "optimizer_igp_truth_inr": opt_igp_truth,
+            "optimizer_spend_truth_inr": opt_spend_truth,
+            "igp_delta_vs_last_year_truth_inr": igp_delta_vs_ly,
+            "equal_spend_met": False,
             "acceptance_rate_demo_clicks": round(acceptance_rate, 4) if acceptance_rate is not None else None,
             "acceptance_label": "demo data — real UI clicks only",
             "acceptance_counts": {"accept": n_accept, "edit": n_edit, "reject": n_reject, "total": n_clicks},
@@ -771,12 +816,14 @@ def api_quality() -> Dict[str, Any]:
         },
         "profit_comparison": {
             "no_promotions": 0.0,
-            "last_year_truth": p4.get("comparison_totals", {}).get("last_year_all_ground_truth", {}).get("true_net_profit_inr"),
+            "last_year_truth": ly_gt.get("true_net_profit_inr"),
             "rules_baseline_truth": p4.get("comparison_totals", {}).get("rules_baseline_ground_truth", {}).get("true_net_profit_inr"),
             "optimizer_model_est": p4.get("comparison_totals", {}).get("optimizer_full_budget", {}).get("model_net_profit_inr"),
             "optimizer_truth": p4.get("comparison_totals", {}).get("optimizer_full_budget", {}).get("ground_truth_net_profit_inr"),
             "oracle_truth": ora.get("oracle_perfect_knowledge_total", {}).get("net_profit_inr"),
             "share_of_oracle_captured": ora.get("share_of_oracle_profit_captured"),
+            "demo_n_events": demo_t.get("demo_plan_total", {}).get("n_events"),
+            "demo_model_net_profit_inr": demo_t.get("demo_plan_total", {}).get("model_net_profit_inr"),
             "demo_117_truth": demo_t.get("demo_plan_total", {}).get("true_net_profit_inr"),
         },
         "backtest_folds": p3.get("folds", []),
@@ -786,9 +833,14 @@ def api_quality() -> Dict[str, Any]:
             "rag_live_recall_at_5": live_genai.get("rag_live", {}).get("recall_at_5"),
             "rag_live_abstention": live_genai.get("rag_live", {}).get("abstention_accuracy"),
             "intents_100_live": live_genai.get("intents_100_live", {}).get("exact_match_rate"),
-            "my_intents_first_unseen": "11/20 (55% strict, 12/20 q-norm)",
+            "my_intents_first_unseen": my20_label,
             "new_10_unseen": new10.get("score"),
-            "narrative_live_fallbacks": "0/6 after validator/prompt fix",
+            "narrative_live_fallbacks": f"{narr_fallbacks}/{narr_total}" if narr_total else None,
+        },
+        "genai_sources": {
+            "contracts_rag_intents_20": "eval/genai/live_eval_report.json",
+            "new_10": "eval/genai/new_10_intents_report.json",
+            "narrative_rerun": "eval/genai/live_narrative_rerun.json",
         },
         "monitoring": {
             "freshness_ok": st.freshness_ok,

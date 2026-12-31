@@ -60,6 +60,13 @@ def test_parse_plan_returns_editable_spec_without_running_optimizer():
 def test_quality_endpoint_labels_demo_metrics_honestly():
     r = client.get("/api/quality")
     assert r.status_code == 200
-    m = r.json()["metrics_vs_targets"]
+    body = r.json()
+    m = body["metrics_vs_targets"]
     assert "demo data" in m["acceptance_label"].lower()
     assert "pipeline runtime only" in m["cycle_time_label"].lower()
+    assert m["equal_spend_met"] is False
+    assert m["last_year_igp_truth_inr"] is not None
+    assert m["optimizer_igp_truth_inr"] is not None
+    assert body["genai_sources"]["narrative_rerun"] == "eval/genai/live_narrative_rerun.json"
+    assert body["genai_evals"]["narrative_live_fallbacks"] == "0/6"
+    assert body["genai_evals"]["my_intents_first_unseen"].startswith("11/20")
