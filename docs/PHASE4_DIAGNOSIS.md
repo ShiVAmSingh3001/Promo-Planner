@@ -47,3 +47,34 @@ Evaluated strictly on **past completed quarters** before `Y4-Q4` (`Y3-Q4`, `Y4-Q
     2. Past-fold `coverage_p10_p90 < 0.65` (with `n_past_promo >= 3`), OR
     3. Past-fold `mean_pred_lift_pct - mean_actual_lift_pct > 10.0` (with `n_past_promo >= 3`).
 - **Known limitation:** history only tests events that planners actually ran (selection/survivorship bias); never-run SKU/week/depth combinations have no historical realized profit.
+
+## Post-experiment record (failed trend fix & uplift A/B test)
+
+### 1. Why the `baseline.py` trend fix was reverted
+- Panel log-trend estimator fitted `+2.74%/yr` (strictly `< week 195`), close to planted `+3.00%/yr`.
+- However, passing `init_score = b * (week - ref_week)` while keeping `lag_13/26/52` and rolling means in raw (trended) units caused LightGBM to over-predict every fold (`actual - baseline` mean log errors: `-0.0399`, `-0.0730`, `-0.0431`, `-0.0440`).
+- Result vs pre-fix (`bb49ea1`):
+  - Promo WAPE: `5.84% -> 10.23%` (worse by `+4.39 pts`)
+  - Non-promo WAPE: `5.16% -> 8.02%` (worse by `+2.86 pts`)
+  - Own-elasticity vs truth: `r = 0.930 -> 0.801`, `MAE = 0.166 -> 0.237`
+- **Action:** `backend/ml/baseline.py` reverted to `6ca4271`.
+- **Future work (not built now):** clean de-trending redesign — de-trend **both** `y` and all lag/rolling features by `exp(-b * week)` using `b` fitted strictly before forecast origin, fit LightGBM on the de-trended series, then re-multiply predictions by `exp(b * week)`.
+
+### 2. Standalone `uplift.py` A/B test (strictly folds `< week 195`, zero ground truth)
+Using the reverted `baseline.py` on folds `[156–168]`, `[169–181]`, `[182–194]`:
+- `pre_fix_uplift`: promo WAPE **`0.059601`** (per fold: `[0.0582, 0.0696, 0.0542]`)
+- `new_uplift`: promo WAPE **`0.059608`** (per fold: `[0.0583, 0.0696, 0.0542]`)
+- **Action:** `new_uplift` was strictly worse (`+0.000007`), so `backend/ml/uplift.py` was reverted to `6ca4271` per rule.
+
+### 3. `calibrate_policy.py` rerun on reverted models (542 historical events, weeks `143–194`)
+- Selected `lambda = 0.0` (total realized net profit `₹5,29,697`, 121 picked, 18 realized negative; vs `lambda = 0.5`: `₹4,96,131`, 91 picked, 12 realized negative).
+- SKUs tightened to cap `1`: 8 of 40 (`SKU-008`, `SKU-016`, `SKU-017`, `SKU-021`, `SKU-024`, `SKU-029`, `SKU-032`, `SKU-040`).
+- `config.yaml` was left at `risk_aversion_lambda: 0.5` pending user review (note: history-only calibration omits unmeasured events planners never ran and uses the fold's clean baseline to compute realized profit).
+
+### 4. Phase 4 rerun on reverted models (`Y4-Q4`, `config.yaml` `lambda = 0.5`)
+- `RET-A`: 22 events, model `+₹1,22,635`, truth `+₹13,629`, spend `₹4,27,272`
+- `RET-B`: 36 events, model `+₹1,92,123`, truth `+₹40,885`, spend `₹5,90,868`
+- `RET-C`: 29 events, model `+₹1,15,692`, truth `-₹31,681`, spend `₹4,46,695`
+- **Total:** 87 events, model `+₹4,30,450`, truth **`+₹22,833`**, spend `₹14,64,836` (capped at contract `₹34,50,000` and rules `₹22,83,003` — not equal spend), `0` violations, `0` overlapping dips.
+- Reference baselines: no promotions `₹0`, last year `-₹15,49,805`, rules baseline `-₹4,35,823`.
+
