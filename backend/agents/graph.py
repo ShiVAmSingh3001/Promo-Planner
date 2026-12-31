@@ -46,6 +46,12 @@ from backend.opt.candidates import (
     fit_models_for_quarter,
     infer_competitor_promo_weeks_from_last_year,
 )
+from backend.opt.model_cache import (
+    MODEL_VERSION,
+    compute_snapshot_cache_key,
+    load_forecast_cache,
+    save_forecast_cache,
+)
 from backend.opt.rules_baseline import contracts_from_config
 from backend.opt.solver import solve_retailer_plan, solve_with_priority_cost
 
@@ -173,25 +179,55 @@ def build_promo_planner_graph(
         ctx = runtime_ctx[st.scenario_id]
         origin_week = int(ctx["origin_week"])
 
+        cache_hit = False
+        cache_dir = out_dir / "model_cache"
         if precomputed_models is not None:
             target_base, uplift_model = precomputed_models
+            cache_hit = True
         else:
-            target_base, uplift_model = call_with_permission(
-                agent="forecast",
-                tool="baseline_predict",
-                fn=lambda: fit_models_for_quarter(
-                    sales_df=ctx["sales_df"],
-                    products_df=ctx["products_df"],
-                    stores_df=ctx["stores_df"],
-                    holidays_df=ctx["holidays_df"],
-                    origin_week=origin_week,
-                    horizon_weeks=13,
-                    seed=cfg.seed,
-                ),
-                input_summary={"origin_week": origin_week, "retailers": st.spec.retailers},
-                audit_store=store,
-                model_version="lgbm-poisson+eb-loglog-v1",
+            cache_key = compute_snapshot_cache_key(
+                data_snapshot_id=st.data_snapshot_id,
+                origin_week=origin_week,
+                horizon_weeks=13,
+                seed=cfg.seed,
+                model_version=MODEL_VERSION,
             )
+            cached = load_forecast_cache(cache_dir, cache_key)
+            if cached is not None:
+                target_base, uplift_model = cached
+                cache_hit = True
+                call_with_permission(
+                    agent="forecast",
+                    tool="baseline_predict",
+                    fn=lambda: {"cache_hit": True, "cache_key": cache_key},
+                    input_summary={"origin_week": origin_week, "cache_key": cache_key, "cache_hit": True},
+                    audit_store=store,
+                    model_version=MODEL_VERSION,
+                )
+            else:
+                target_base, uplift_model = call_with_permission(
+                    agent="forecast",
+                    tool="baseline_predict",
+                    fn=lambda: fit_models_for_quarter(
+                        sales_df=ctx["sales_df"],
+                        products_df=ctx["products_df"],
+                        stores_df=ctx["stores_df"],
+                        holidays_df=ctx["holidays_df"],
+                        origin_week=origin_week,
+                        horizon_weeks=13,
+                        seed=cfg.seed,
+                    ),
+                    input_summary={"origin_week": origin_week, "retailers": st.spec.retailers, "cache_hit": False},
+                    audit_store=store,
+                    model_version=MODEL_VERSION,
+                )
+                save_forecast_cache(
+                    cache_dir,
+                    cache_key,
+                    target_base,
+                    uplift_model,
+                    metadata={"snapshot_id": st.data_snapshot_id, "origin_week": origin_week},
+                )
 
         # Resolve verified contracts (from override, SQLite verified store, or config fallback)
         base_contracts = contracts_override or contracts_from_config(cfg, verified=True)
@@ -252,22 +288,16 @@ def build_promo_planner_graph(
                 seed=cfg.seed,
             )
             if prio_skus:
-                prio_cands, _ = build_scored_candidates(
-                    retailer_id=ret_id,
-                    contract=adj_contracts[ret_id],
-                    products_df=ctx["products_df"],
-                    target_baseline=target_base,
-                    uplift_model=uplift_model,
-                    origin_week=origin_week,
-                    risk_aversion_lambda=cfg.optimizer.risk_aversion_lambda,
-                    weeks_to_avoid=avoid_wks,
-                    depth_cap=st.spec.depth_cap,
-                    excluded_skus=st.spec.excluded_skus,
-                    priority_skus=prio_skus,
-                    priority_bonus_inr=cfg.optimizer.new_flavor_bonus_inr,
-                    n_mc_draws=n_mc_draws,
-                    seed=cfg.seed,
-                )
+                prio_set = set(prio_skus)
+                lam = cfg.optimizer.risk_aversion_lambda
+                bonus = cfg.optimizer.new_flavor_bonus_inr
+                prio_cands = []
+                for c in base_cands:
+                    if c.sku in prio_set and bonus > 0.0:
+                        base_score = c.intervals.net_profit.mean - lam * c.intervals.net_profit.std
+                        if base_score > 0.0:
+                            c = c.model_copy(update={"risk_adjusted_score": round(base_score + bonus, 2)})
+                    prio_cands.append(c)
             else:
                 prio_cands = base_cands
             return ret_id, base_cands, prio_cands
@@ -305,7 +335,7 @@ def build_promo_planner_graph(
         total_cands = sum(len(v) for v in prio_by_ret.values())
         _append_trace(
             st, "forecast_agent", "forecast", "OK", t0,
-            f"Scored {total_cands} candidates across {len(st.spec.retailers)} retailer(s) in parallel.",
+            f"Scored {total_cands} candidates across {len(st.spec.retailers)} retailer(s) in parallel (model_cache_hit={cache_hit}).",
         )
         store.save_state(st)
         return {"state": st.model_dump()}
