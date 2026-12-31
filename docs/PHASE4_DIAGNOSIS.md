@@ -78,3 +78,9 @@ Using the reverted `baseline.py` on folds `[156–168]`, `[169–181]`, `[182–
 - **Total:** 87 events, model `+₹4,30,450`, truth **`+₹22,833`**, spend `₹14,64,836` (capped at contract `₹34,50,000` and rules `₹22,83,003` — not equal spend), `0` violations, `0` overlapping dips.
 - Reference baselines: no promotions `₹0`, last year `-₹15,49,805`, rules baseline `-₹4,35,823`.
 
+### 5. Perfect-knowledge (oracle) benchmark (`eval/eval_oracle_benchmark.py`, reporting only)
+- **Consistency check:** The `56 events / ₹10.45L` run was the reverted failed trend-fix run. The committed reverted models (`baseline.py` and `uplift.py` at `6ca4271`) with `config.yaml` (`lambda = 0.5`, `max_events_per_sku_quarter = 2` for every retailer, no per-SKU override) produced **87 events**, **`₹14,64,836`** truth spend, and **`+₹22,833`** truth net profit (vs `+₹4,30,450` model estimate).
+- **Oracle (true parameters, `std = 0`):** 46 events, **`₹9,37,870`** spend, **`+₹1,27,018`** net profit (`RET-A`: `+₹34,920`, `RET-B`: `+₹66,654`, `RET-C`: `+₹25,444`).
+- **Share captured:** **`18.0%` of the oracle's profit** (`₹22,833 / ₹1,27,018`; gap `₹1,04,186`). Do **not** cite turnaround % vs last year, since no promotions (`₹0`) alone achieves `92.4%` (`1,549,805 / (1,549,805 + 127,018)`).
+
+
