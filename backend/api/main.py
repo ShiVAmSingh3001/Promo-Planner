@@ -41,6 +41,7 @@ from backend.opt.rules_baseline import contracts_from_config
 
 
 ACTIVE_SCENARIO_KEY = "ACTIVE-SCENARIO"
+_RUNTIME_LLM_PROVIDER: Optional[str] = None
 app = FastAPI(title="Promo Planner API", version="0.1.0")
 
 app.add_middleware(
@@ -60,8 +61,12 @@ def _store() -> AgentSQLiteStore:
     return AgentSQLiteStore("data/generated/agent_state.db")
 
 
+def _active_llm_settings():
+    return get_llm_settings(provider_override=_RUNTIME_LLM_PROVIDER)
+
+
 def _client() -> LLMClient:
-    return LLMClient(get_llm_settings())
+    return LLMClient(_active_llm_settings())
 
 
 def _is_shadow_mode() -> bool:
@@ -386,17 +391,56 @@ def _require_manager(role: str) -> None:
 
 @app.get("/api/health")
 def health() -> Dict[str, Any]:
-    s = get_llm_settings()
+    s = _active_llm_settings()
     store = _store()
     st = _seed_active_state_if_empty(store)
     return {
         "status": "ok",
         "synthetic_data": True,
         "llm_provider": s.provider,
+        "gemini_configured": bool(s.api_key),
+        "model_small": s.model_small if s.provider == "gemini" else "mock",
+        "model_main": s.model_main if s.provider == "gemini" else "mock",
         "shadow_mode": _is_shadow_mode(),
         "plan_hash": st.plan_hash,
         "open_violations": len(st.violations),
         "writeback_count": store.count_writebacks(),
+    }
+
+
+class SetLLMProviderRequest(BaseModel):
+    provider: str = Field(min_length=1)
+
+
+@app.post("/api/llm/provider")
+def api_set_llm_provider(
+    body: SetLLMProviderRequest,
+    x_user_name: str = Header(default="demo_user"),
+) -> Dict[str, Any]:
+    """Switch active runtime LLM mode between offline mock and live Gemini (never touches .env or leaks keys)."""
+    global _RUNTIME_LLM_PROVIDER
+    choice = body.provider.strip().lower()
+    if choice not in ("mock", "gemini"):
+        raise HTTPException(status_code=400, detail="provider must be 'mock' or 'gemini'.")
+    target_settings = get_llm_settings(provider_override=choice)
+    if choice == "gemini" and not target_settings.api_key:
+        raise HTTPException(
+            status_code=400,
+            detail="GEMINI_API_KEY is not configured on the server. Keep mock mode or add it in .env.",
+        )
+    _RUNTIME_LLM_PROVIDER = choice
+    _store().log_audit(
+        who=x_user_name,
+        tool="set_llm_provider",
+        input_obj={"provider": choice},
+        result_status="OK",
+        latency_ms=0.2,
+    )
+    return {
+        "llm_provider": target_settings.provider,
+        "gemini_configured": bool(target_settings.api_key),
+        "model_small": target_settings.model_small if target_settings.provider == "gemini" else "mock",
+        "model_main": target_settings.model_main if target_settings.provider == "gemini" else "mock",
     }
 
 

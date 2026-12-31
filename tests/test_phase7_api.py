@@ -70,3 +70,25 @@ def test_quality_endpoint_labels_demo_metrics_honestly():
     assert body["genai_sources"]["narrative_rerun"] == "eval/genai/live_narrative_rerun.json"
     assert body["genai_evals"]["narrative_live_fallbacks"] == "0/6"
     assert body["genai_evals"]["my_intents_first_unseen"].startswith("11/20")
+
+
+def test_llm_provider_toggle_validates_and_never_leaks_key(monkeypatch):
+    r_h = client.get("/api/health")
+    assert r_h.status_code == 200
+    assert isinstance(r_h.json()["gemini_configured"], bool)
+    assert "api_key" not in r_h.json()
+
+    r_bad = client.post("/api/llm/provider", json={"provider": "unknown"})
+    assert r_bad.status_code == 400
+
+    # Without GEMINI_API_KEY, switching to gemini must fail cleanly with HTTP 400
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr("backend.api.main.get_llm_settings", lambda provider_override=None: __import__("backend.llm.client", fromlist=["LLMSettings"]).LLMSettings(provider=provider_override or "mock", api_key=None))
+    r_nokey = client.post("/api/llm/provider", json={"provider": "gemini"})
+    assert r_nokey.status_code == 400
+
+    # Switching back to mock always succeeds
+    r_mock = client.post("/api/llm/provider", json={"provider": "mock"})
+    assert r_mock.status_code == 200
+    assert r_mock.json()["llm_provider"] == "mock"
+    assert "api_key" not in r_mock.json()

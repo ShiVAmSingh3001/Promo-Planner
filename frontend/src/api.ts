@@ -21,7 +21,32 @@ async function req<T>(url: string, opts: RequestInit = {}, role: Role = 'planner
 }
 
 export const api = {
-  health: () => req<{ status: string; llm_provider: string; shadow_mode: boolean; synthetic_data: boolean }>('/api/health'),
+  health: () =>
+    req<{
+      status: string
+      llm_provider: string
+      gemini_configured: boolean
+      model_small?: string
+      model_main?: string
+      shadow_mode: boolean
+      synthetic_data: boolean
+    }>('/api/health'),
+  setLLMProvider: (provider: 'mock' | 'gemini', role: Role, user: string) =>
+    req<{
+      llm_provider: string
+      gemini_configured: boolean
+      model_small?: string
+      model_main?: string
+    }>(
+      '/api/llm/provider',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider }),
+      },
+      role,
+      user,
+    ),
   getCurrentPlan: () => req<PlanState>('/api/plan/current'),
   parsePlan: (requestText: string) =>
     req<{ spec: ScenarioSpec; assumptions: string[]; provider: string; new_flavor_skus: string[] }>('/api/plan/parse', {
