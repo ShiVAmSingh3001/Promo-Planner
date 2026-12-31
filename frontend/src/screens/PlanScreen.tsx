@@ -299,7 +299,7 @@ export function PlanScreen({ plan, onPlanUpdated, onOpenCalendar }: Props) {
             </button>
             {running && (
               <span className="text-xs text-slate-500">
-                Running OR-Tools solver, 8-rule check &amp; narrative… (typically 2–10s)
+                Running OR-Tools solver, 8-rule check &amp; narrative… (typically takes ~60s)
               </span>
             )}
           </div>
