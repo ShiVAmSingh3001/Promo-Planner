@@ -2,7 +2,7 @@ import type { PlanState, Role, ScenarioSpec } from './types'
 
 const API_BASE = ((import.meta as any).env?.VITE_API_BASE || '').replace(/\/+$/, '')
 
-async function req<T>(url: string, opts: RequestInit = {}, role: Role = 'planner', user = 'utsav'): Promise<T> {
+async function req<T>(url: string, opts: RequestInit = {}, role: Role = 'planner', user = 'shivam'): Promise<T> {
   const headers: Record<string, string> = {
     'X-User-Role': role,
     'X-User-Name': user,

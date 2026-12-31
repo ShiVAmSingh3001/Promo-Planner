@@ -20,7 +20,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
 export default function App() {
   const [tab, setTab] = useState<Tab>('calendar')
   const [role, setRole] = useState<Role>('planner')
-  const [userName, setUserName] = useState('utsav')
+  const [userName, setUserName] = useState('shivam')
   const [plan, setPlan] = useState<PlanState | null>(null)
   const [provider, setProvider] = useState<string>('mock')
   const [geminiConfigured, setGeminiConfigured] = useState<boolean>(false)
