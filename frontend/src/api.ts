@@ -1,12 +1,15 @@
 import type { PlanState, Role, ScenarioSpec } from './types'
 
+const API_BASE = ((import.meta as any).env?.VITE_API_BASE || '').replace(/\/+$/, '')
+
 async function req<T>(url: string, opts: RequestInit = {}, role: Role = 'planner', user = 'utsav'): Promise<T> {
   const headers: Record<string, string> = {
     'X-User-Role': role,
     'X-User-Name': user,
     ...((opts.headers as Record<string, string>) || {}),
   }
-  const res = await fetch(url, { ...opts, headers })
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url}`
+  const res = await fetch(fullUrl, { ...opts, headers })
   if (!res.ok) {
     let msg = `HTTP ${res.status}`
     try {

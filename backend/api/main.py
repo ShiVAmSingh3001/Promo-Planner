@@ -44,9 +44,14 @@ ACTIVE_SCENARIO_KEY = "ACTIVE-SCENARIO"
 _RUNTIME_LLM_PROVIDER: Optional[str] = None
 app = FastAPI(title="Promo Planner API", version="0.1.0")
 
+import os
+
+_cors_raw = os.environ.get("CORS_ORIGINS", "*").strip()
+_cors_origins = ["*"] if _cors_raw == "*" else [o.strip() for o in _cors_raw.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
