@@ -1,0 +1,136 @@
+# Promo Planner configuration — single source of truth for scale and seeds.
+# Case study describes 400 SKUs and ~1,200 stores; prototype runs at smaller scale.
+
+seed: 42
+
+data:
+  start_date: "2023-01-02"   # Monday of week 0
+  n_weeks: 208               # 4 full years (supports 52-week lags + >=4 rolling 13-week folds)
+  n_skus: 40
+  n_retailers: 3
+  stores_per_retailer: 10
+  holdout_store_fraction: 0.10
+  output_dir: "data/generated"
+  ground_truth_dir: "data/ground_truth"
+  contracts_dir: "data/contracts"
+  reviews_dir: "data/reviews"
+  sqlite_path: "data/generated/promo_planner.db"
+  n_review_docs: 18
+
+retailers:
+  - id: "RET-A"
+    name: "FreshMart"
+    tier: "hypermarket"
+    funding_share: 0.70
+    margin_floor: 0.18
+    quarterly_budget_inr: 1500000
+    slot_limit_per_week: 6
+    max_events_per_sku_quarter: 2
+    min_gap_weeks: 3
+    allowed_depths: [0.10, 0.15, 0.20, 0.25]
+    display_fee_inr: 4500
+    feature_fee_inr: 3000
+    blackout_weeks_in_quarter: [1, 13]
+    elasticity_offset: -0.10
+  - id: "RET-B"
+    name: "ValueBazaar"
+    tier: "supermarket"
+    funding_share: 0.65
+    margin_floor: 0.16
+    quarterly_budget_inr: 1100000
+    slot_limit_per_week: 5
+    max_events_per_sku_quarter: 2
+    min_gap_weeks: 3
+    allowed_depths: [0.10, 0.15, 0.20, 0.25, 0.30]
+    display_fee_inr: 3500
+    feature_fee_inr: 2500
+    blackout_weeks_in_quarter: [13]
+    elasticity_offset: 0.05
+  - id: "RET-C"
+    name: "CityFresh"
+    tier: "neighborhood"
+    funding_share: 0.75
+    margin_floor: 0.20
+    quarterly_budget_inr: 850000
+    slot_limit_per_week: 4
+    max_events_per_sku_quarter: 2
+    min_gap_weeks: 4
+    allowed_depths: [0.10, 0.15, 0.20]
+    display_fee_inr: 2800
+    feature_fee_inr: 2000
+    blackout_weeks_in_quarter: [1]
+    elasticity_offset: 0.10
+
+categories:
+  - name: "chips"
+    brands: ["CrunchBox", "SpicePop"]
+    packs: ["50g", "90g", "150g"]
+    price_range_inr: [20, 60]
+    retail_margin_range: [0.25, 0.30]
+    mfg_margin_range: [0.38, 0.46]
+    base_weekly_units_range: [110, 260]
+    own_elasticity_mean: -2.35
+    own_elasticity_std: 0.30
+    cross_elasticity_mean: 0.45
+    seasonality_amp: 0.14
+    seasonality_phase_week: 40
+  - name: "namkeen"
+    brands: ["DesiBite", "MasalaCraft"]
+    packs: ["100g", "200g", "400g"]
+    price_range_inr: [35, 110]
+    retail_margin_range: [0.24, 0.29]
+    mfg_margin_range: [0.36, 0.44]
+    base_weekly_units_range: [80, 210]
+    own_elasticity_mean: -2.00
+    own_elasticity_std: 0.28
+    cross_elasticity_mean: 0.38
+    seasonality_amp: 0.16
+    seasonality_phase_week: 43
+  - name: "biscuits"
+    brands: ["GrainJoy", "GoldenBake"]
+    packs: ["75g", "150g", "300g"]
+    price_range_inr: [25, 80]
+    retail_margin_range: [0.24, 0.28]
+    mfg_margin_range: [0.34, 0.42]
+    base_weekly_units_range: [130, 290]
+    own_elasticity_mean: -1.75
+    own_elasticity_std: 0.25
+    cross_elasticity_mean: 0.32
+    seasonality_amp: 0.08
+    seasonality_phase_week: 2
+  - name: "extruded"
+    brands: ["RingZing", "PuffCrew"]
+    packs: ["40g", "80g", "120g"]
+    price_range_inr: [15, 50]
+    retail_margin_range: [0.26, 0.31]
+    mfg_margin_range: [0.40, 0.48]
+    base_weekly_units_range: [95, 230]
+    own_elasticity_mean: -2.55
+    own_elasticity_std: 0.32
+    cross_elasticity_mean: 0.42
+    seasonality_amp: 0.12
+    seasonality_phase_week: 22
+
+effects:
+  display_log_lift_mean: 0.22
+  feature_log_lift_mean: 0.15
+  mechanic_log_lift:
+    none: 0.0
+    price_off: 0.0
+    bundle: 0.09
+    bogo_equiv: 0.13
+  post_promo_dip_lag1_ratio: 0.32   # fraction of price-driven promo log-lift reversed in week +1
+  post_promo_dip_lag2_ratio: 0.14   # fraction reversed in week +2
+  competitor_elasticity_mean: 0.35
+  trend_per_year: 0.03
+  demand_noise_sigma: 0.11
+  promo_base_prob: 0.075
+  confounding_strength: 1.6         # positive => promos more likely in high-demand weeks
+  shipment_noise_sigma: 0.08
+  planner_forecast_noise_sigma: 0.22
+  planner_lift_bias: 0.12           # planners slightly over-estimate repeat lift
+
+optimizer:
+  risk_aversion_lambda: 0.5
+  max_solver_seconds: 30
+  max_check_rounds: 3
