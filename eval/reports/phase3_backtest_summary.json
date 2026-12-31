@@ -1,0 +1,149 @@
+{
+  "n_folds": 4,
+  "fold_weeks": 13,
+  "backtest_weeks": [
+    156,
+    207
+  ],
+  "metrics": {
+    "promo_wape_model": 0.0584,
+    "promo_wape_planner": 0.2679,
+    "promo_wape_beats_planner_points": 20.95,
+    "promo_wape_seasonal_naive": 0.4724,
+    "non_promo_wape_model": 0.0516,
+    "non_promo_wape_seasonal_naive": 0.1554,
+    "coverage_p10_p90_all": 0.7992,
+    "coverage_p10_p90_promo": 0.8375
+  },
+  "causal_check": {
+    "did_treated_vs_holdout_log_lift": 0.6069,
+    "model_mean_promo_log_lift": 0.6586,
+    "diff_model_minus_did": 0.0517
+  },
+  "uplift_sanity": {
+    "n_pairs": 120,
+    "own_elasticity_mean": -2.2598,
+    "own_elasticity_range": [
+      -3.0967,
+      -1.2091
+    ],
+    "n_negative_own_elasticity": 120,
+    "display_mean": 0.2291,
+    "feature_mean": 0.1612,
+    "cross_price_mean": 0.2486,
+    "lead1_mean": 0.1254,
+    "lag1_dip_mean": -0.5324,
+    "lag2_dip_mean": -0.1743,
+    "comp_mean": 0.3285,
+    "warnings": []
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "train_max_week": 155,
+      "test_week_start": 156,
+      "test_week_end": 168,
+      "n_promo_rows": 121,
+      "n_non_promo_rows": 1439,
+      "promo_wape_model": 0.0582,
+      "promo_wape_planner": 0.2819,
+      "promo_wape_naive": 0.4721,
+      "non_promo_wape_model": 0.049,
+      "non_promo_wape_naive": 0.1443,
+      "coverage_p10_p90_all": 0.8173,
+      "coverage_p10_p90_promo": 0.8512
+    },
+    {
+      "fold": 2,
+      "train_max_week": 168,
+      "test_week_start": 169,
+      "test_week_end": 181,
+      "n_promo_rows": 103,
+      "n_non_promo_rows": 1457,
+      "promo_wape_model": 0.0696,
+      "promo_wape_planner": 0.2608,
+      "promo_wape_naive": 0.4821,
+      "non_promo_wape_model": 0.0506,
+      "non_promo_wape_naive": 0.1251,
+      "coverage_p10_p90_all": 0.8096,
+      "coverage_p10_p90_promo": 0.7282
+    },
+    {
+      "fold": 3,
+      "train_max_week": 181,
+      "test_week_start": 182,
+      "test_week_end": 194,
+      "n_promo_rows": 152,
+      "n_non_promo_rows": 1408,
+      "promo_wape_model": 0.0542,
+      "promo_wape_planner": 0.2608,
+      "promo_wape_naive": 0.4801,
+      "non_promo_wape_model": 0.0521,
+      "non_promo_wape_naive": 0.1571,
+      "coverage_p10_p90_all": 0.7962,
+      "coverage_p10_p90_promo": 0.875
+    },
+    {
+      "fold": 4,
+      "train_max_week": 194,
+      "test_week_start": 195,
+      "test_week_end": 207,
+      "n_promo_rows": 190,
+      "n_non_promo_rows": 1370,
+      "promo_wape_model": 0.0561,
+      "promo_wape_planner": 0.2687,
+      "promo_wape_naive": 0.4619,
+      "non_promo_wape_model": 0.0543,
+      "non_promo_wape_naive": 0.1919,
+      "coverage_p10_p90_all": 0.7737,
+      "coverage_p10_p90_promo": 0.8579
+    }
+  ],
+  "sku_calibration_top5_overpredicted": [
+    {
+      "sku": "SKU-016",
+      "n_promo_events": 14,
+      "mean_pred_lift_pct": 96.8,
+      "mean_actual_lift_pct": 85.33,
+      "lift_bias_pct": 11.47,
+      "promo_wape": 0.0997,
+      "coverage_p10_p90": 0.7857
+    },
+    {
+      "sku": "SKU-040",
+      "n_promo_events": 18,
+      "mean_pred_lift_pct": 110.81,
+      "mean_actual_lift_pct": 103.24,
+      "lift_bias_pct": 7.57,
+      "promo_wape": 0.069,
+      "coverage_p10_p90": 0.8333
+    },
+    {
+      "sku": "SKU-021",
+      "n_promo_events": 10,
+      "mean_pred_lift_pct": 127.86,
+      "mean_actual_lift_pct": 121.29,
+      "lift_bias_pct": 6.57,
+      "promo_wape": 0.0635,
+      "coverage_p10_p90": 0.9
+    },
+    {
+      "sku": "SKU-024",
+      "n_promo_events": 15,
+      "mean_pred_lift_pct": 91.51,
+      "mean_actual_lift_pct": 86.2,
+      "lift_bias_pct": 5.31,
+      "promo_wape": 0.0794,
+      "coverage_p10_p90": 0.7333
+    },
+    {
+      "sku": "SKU-013",
+      "n_promo_events": 13,
+      "mean_pred_lift_pct": 101.14,
+      "mean_actual_lift_pct": 96.66,
+      "lift_bias_pct": 4.48,
+      "promo_wape": 0.0677,
+      "coverage_p10_p90": 0.6154
+    }
+  ]
+}

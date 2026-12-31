@@ -1,0 +1,869 @@
+{
+  "model_version": "lgbm-poisson+eb-loglog-v1",
+  "cache_key": "d036300ba715bfb8",
+  "model_cache_hit": true,
+  "n_scenarios": 50,
+  "runtime_seconds": 29.54,
+  "hard_gate_passed": true,
+  "checks": [
+    {
+      "metric": "50 scenarios: open constraint violations",
+      "target": "0",
+      "measured": "0",
+      "status": "PASS"
+    },
+    {
+      "metric": "50 scenarios: loss-making new-flavour events added by bonus",
+      "target": "0",
+      "measured": "0",
+      "status": "PASS"
+    },
+    {
+      "metric": "Narrative groundedness (mock replay sample)",
+      "target": "0 ungrounded",
+      "measured": "0/16",
+      "status": "PASS"
+    },
+    {
+      "metric": "Retailer pitch internal term leaks",
+      "target": "0",
+      "measured": "0",
+      "status": "PASS"
+    },
+    {
+      "metric": "Case metric 1: Promo WAPE beats simulated planner",
+      "target": ">= 15.0 pts",
+      "measured": "+20.95 pts",
+      "status": "PASS"
+    },
+    {
+      "metric": "P10-P90 coverage (promo / all)",
+      "target": "~80%",
+      "measured": "83.8% / 79.9%",
+      "status": "PASS"
+    },
+    {
+      "metric": "Case metric 2: True IGP vs last year at equal spend",
+      "target": "> \u20b90 at equal spend",
+      "measured": "\u20b9-769,488 (spend \u20b91,464,836 vs LY \u20b94,943,199)",
+      "status": "NOT MET (CAPPED)"
+    },
+    {
+      "metric": "Reporting: True net profit vs last year / no promos",
+      "target": "> LY (-\u20b915.5L)",
+      "measured": "\u20b922,833 (18.0% of oracle \u20b9127,018)",
+      "status": "PASS"
+    },
+    {
+      "metric": "Reporting: New-flavour demo scenario true net profit",
+      "target": "Reporting only",
+      "measured": "\u20b965.65 (model \u20b9410,511)",
+      "status": "INFO"
+    },
+    {
+      "metric": "Case metric 3: Planner acceptance",
+      "target": ">= 70%",
+      "measured": "demo UI clicks only",
+      "status": "NOT MEASURABLE"
+    },
+    {
+      "metric": "Case metric 4: Planning cycle time",
+      "target": "< 1 week",
+      "measured": "gate runtime 29.5s (pipeline only)",
+      "status": "NOT MEASURABLE"
+    },
+    {
+      "metric": "Case metric 5: Constraint violations in approved plans",
+      "target": "0",
+      "measured": "0",
+      "status": "PASS"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "S-01",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": -20.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 22,
+      "trade_spend_inr": 445441.08,
+      "model_net_profit_inr": 118345.05,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-02",
+      "retailers": [
+        "RET-B"
+      ],
+      "budget_change_pct": -15.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 40,
+      "trade_spend_inr": 641846.16,
+      "model_net_profit_inr": 204808.72,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-03",
+      "retailers": [
+        "RET-C"
+      ],
+      "budget_change_pct": -10.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 27,
+      "trade_spend_inr": 408374.62,
+      "model_net_profit_inr": 102045.93,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-04",
+      "retailers": [
+        "RET-A",
+        "RET-B"
+      ],
+      "budget_change_pct": -5.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 62,
+      "trade_spend_inr": 1081560.38,
+      "model_net_profit_inr": 315141.54,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-05",
+      "retailers": [
+        "RET-A",
+        "RET-C"
+      ],
+      "budget_change_pct": 0.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 51,
+      "trade_spend_inr": 929801.57,
+      "model_net_profit_inr": 240087.05,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-06",
+      "retailers": [
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 5.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 72,
+      "trade_spend_inr": 1144027.53,
+      "model_net_profit_inr": 328105.59,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-07",
+      "retailers": [
+        "RET-A",
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 10.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 81,
+      "trade_spend_inr": 1372625.74,
+      "model_net_profit_inr": 403246.6,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-08",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": 15.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 24,
+      "trade_spend_inr": 436640.43,
+      "model_net_profit_inr": 105278.86,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-09",
+      "retailers": [
+        "RET-B"
+      ],
+      "budget_change_pct": 20.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 41,
+      "trade_spend_inr": 652782.35,
+      "model_net_profit_inr": 208757.22,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-10",
+      "retailers": [
+        "RET-C"
+      ],
+      "budget_change_pct": -20.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 27,
+      "trade_spend_inr": 427216.4,
+      "model_net_profit_inr": 105294.26,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-11",
+      "retailers": [
+        "RET-A",
+        "RET-B"
+      ],
+      "budget_change_pct": -15.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 61,
+      "trade_spend_inr": 1092826.34,
+      "model_net_profit_inr": 325232.57,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-12",
+      "retailers": [
+        "RET-A",
+        "RET-C"
+      ],
+      "budget_change_pct": -10.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 53,
+      "trade_spend_inr": 914199.6,
+      "model_net_profit_inr": 244226.13,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-13",
+      "retailers": [
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": -5.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 60,
+      "trade_spend_inr": 919409.02,
+      "model_net_profit_inr": 262083.29,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-14",
+      "retailers": [
+        "RET-A",
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 0.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 96,
+      "trade_spend_inr": 1630118.75,
+      "model_net_profit_inr": 458511.84,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-15",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": 5.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 22,
+      "trade_spend_inr": 463882.59,
+      "model_net_profit_inr": 123583.45,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-16",
+      "retailers": [
+        "RET-B"
+      ],
+      "budget_change_pct": 10.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 40,
+      "trade_spend_inr": 636687.1,
+      "model_net_profit_inr": 202356.54,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-17",
+      "retailers": [
+        "RET-C"
+      ],
+      "budget_change_pct": 15.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 28,
+      "trade_spend_inr": 444206.81,
+      "model_net_profit_inr": 116957.44,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-18",
+      "retailers": [
+        "RET-A",
+        "RET-B"
+      ],
+      "budget_change_pct": 20.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 61,
+      "trade_spend_inr": 1005690.95,
+      "model_net_profit_inr": 281229.71,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-19",
+      "retailers": [
+        "RET-A",
+        "RET-C"
+      ],
+      "budget_change_pct": -20.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 48,
+      "trade_spend_inr": 861502.25,
+      "model_net_profit_inr": 221944.89,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-20",
+      "retailers": [
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": -15.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 68,
+      "trade_spend_inr": 1067305.66,
+      "model_net_profit_inr": 310879.49,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-21",
+      "retailers": [
+        "RET-A",
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": -10.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 94,
+      "trade_spend_inr": 1609887.16,
+      "model_net_profit_inr": 458967.0,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-22",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": -5.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 23,
+      "trade_spend_inr": 434641.65,
+      "model_net_profit_inr": 110908.14,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-23",
+      "retailers": [
+        "RET-B"
+      ],
+      "budget_change_pct": 0.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 35,
+      "trade_spend_inr": 539007.01,
+      "model_net_profit_inr": 167939.34,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-24",
+      "retailers": [
+        "RET-C"
+      ],
+      "budget_change_pct": 5.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 31,
+      "trade_spend_inr": 485390.71,
+      "model_net_profit_inr": 118641.41,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-25",
+      "retailers": [
+        "RET-A",
+        "RET-B"
+      ],
+      "budget_change_pct": 10.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 58,
+      "trade_spend_inr": 1025133.72,
+      "model_net_profit_inr": 312709.57,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-26",
+      "retailers": [
+        "RET-A",
+        "RET-C"
+      ],
+      "budget_change_pct": 15.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 55,
+      "trade_spend_inr": 973701.32,
+      "model_net_profit_inr": 251605.15,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-27",
+      "retailers": [
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 20.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 64,
+      "trade_spend_inr": 1033817.57,
+      "model_net_profit_inr": 311712.16,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-28",
+      "retailers": [
+        "RET-A",
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": -20.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 85,
+      "trade_spend_inr": 1345057.35,
+      "model_net_profit_inr": 351273.25,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-29",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": -15.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 23,
+      "trade_spend_inr": 479586.38,
+      "model_net_profit_inr": 130639.66,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-30",
+      "retailers": [
+        "RET-B"
+      ],
+      "budget_change_pct": -10.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 39,
+      "trade_spend_inr": 622745.21,
+      "model_net_profit_inr": 199504.41,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-31",
+      "retailers": [
+        "RET-C"
+      ],
+      "budget_change_pct": -5.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 28,
+      "trade_spend_inr": 443018.38,
+      "model_net_profit_inr": 108583.48,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-32",
+      "retailers": [
+        "RET-A",
+        "RET-B"
+      ],
+      "budget_change_pct": 0.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 63,
+      "trade_spend_inr": 1094212.52,
+      "model_net_profit_inr": 331938.11,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-33",
+      "retailers": [
+        "RET-A",
+        "RET-C"
+      ],
+      "budget_change_pct": 5.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 50,
+      "trade_spend_inr": 829728.86,
+      "model_net_profit_inr": 209255.29,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-34",
+      "retailers": [
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 10.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 66,
+      "trade_spend_inr": 1053678.11,
+      "model_net_profit_inr": 308374.04,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-35",
+      "retailers": [
+        "RET-A",
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 15.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 85,
+      "trade_spend_inr": 1491930.73,
+      "model_net_profit_inr": 424975.71,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-36",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": 20.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 24,
+      "trade_spend_inr": 487301.0,
+      "model_net_profit_inr": 132003.76,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-37",
+      "retailers": [
+        "RET-B"
+      ],
+      "budget_change_pct": -20.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 37,
+      "trade_spend_inr": 599224.03,
+      "model_net_profit_inr": 198445.52,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-38",
+      "retailers": [
+        "RET-C"
+      ],
+      "budget_change_pct": -15.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 30,
+      "trade_spend_inr": 439336.29,
+      "model_net_profit_inr": 103917.9,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-39",
+      "retailers": [
+        "RET-A",
+        "RET-B"
+      ],
+      "budget_change_pct": -10.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 61,
+      "trade_spend_inr": 1092626.17,
+      "model_net_profit_inr": 324595.04,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-40",
+      "retailers": [
+        "RET-A",
+        "RET-C"
+      ],
+      "budget_change_pct": -5.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 50,
+      "trade_spend_inr": 878148.32,
+      "model_net_profit_inr": 217660.21,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-41",
+      "retailers": [
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 0.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 71,
+      "trade_spend_inr": 1130296.83,
+      "model_net_profit_inr": 328416.24,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-42",
+      "retailers": [
+        "RET-A",
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": 5.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 93,
+      "trade_spend_inr": 1556045.76,
+      "model_net_profit_inr": 449034.85,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-43",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": 10.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 20,
+      "trade_spend_inr": 363239.75,
+      "model_net_profit_inr": 83478.57,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-44",
+      "retailers": [
+        "RET-B"
+      ],
+      "budget_change_pct": 15.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 41,
+      "trade_spend_inr": 657430.99,
+      "model_net_profit_inr": 207777.77,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-45",
+      "retailers": [
+        "RET-C"
+      ],
+      "budget_change_pct": 20.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 28,
+      "trade_spend_inr": 451014.84,
+      "model_net_profit_inr": 111211.18,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-46",
+      "retailers": [
+        "RET-A",
+        "RET-B"
+      ],
+      "budget_change_pct": -20.0,
+      "depth_cap": null,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 64,
+      "trade_spend_inr": 1108754.28,
+      "model_net_profit_inr": 318749.43,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-47",
+      "retailers": [
+        "RET-A",
+        "RET-C"
+      ],
+      "budget_change_pct": -15.0,
+      "depth_cap": 0.1,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 49,
+      "trade_spend_inr": 874647.67,
+      "model_net_profit_inr": 237942.61,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-48",
+      "retailers": [
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": -10.0,
+      "depth_cap": 0.15,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 67,
+      "trade_spend_inr": 1008386.81,
+      "model_net_profit_inr": 279868.75,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-49",
+      "retailers": [
+        "RET-A",
+        "RET-B",
+        "RET-C"
+      ],
+      "budget_change_pct": -5.0,
+      "depth_cap": 0.2,
+      "prioritize_new_flavors": false,
+      "avoid_competitor_promo_weeks": true,
+      "n_events": 87,
+      "trade_spend_inr": 1492081.04,
+      "model_net_profit_inr": 426695.4,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    },
+    {
+      "id": "S-50",
+      "retailers": [
+        "RET-A"
+      ],
+      "budget_change_pct": 0.0,
+      "depth_cap": 0.25,
+      "prioritize_new_flavors": true,
+      "avoid_competitor_promo_weeks": false,
+      "n_events": 23,
+      "trade_spend_inr": 468656.63,
+      "model_net_profit_inr": 128587.2,
+      "violations": 0,
+      "loss_making_prio_selected": 0
+    }
+  ]
+}

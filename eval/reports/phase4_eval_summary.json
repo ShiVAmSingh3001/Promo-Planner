@@ -1,0 +1,205 @@
+{
+  "target_quarter": "Y4-Q4",
+  "origin_week": 195,
+  "comparison_totals": {
+    "last_year_all_ground_truth": {
+      "n_events": 190,
+      "true_igp_inr": 2152385.06,
+      "true_promo_cost_inr": 3702190.45,
+      "true_net_profit_inr": -1549805.39,
+      "true_trade_spend_inr": 4943199.23
+    },
+    "rules_baseline_ground_truth": {
+      "n_events": 97,
+      "true_igp_inr": 1349981.88,
+      "true_promo_cost_inr": 1785804.67,
+      "true_net_profit_inr": -435822.79,
+      "true_trade_spend_inr": 2283002.88
+    },
+    "rules_baseline_naive_profit_inr": 824357.13,
+    "optimizer_full_budget": {
+      "model_trade_spend_inr": 1477489.19,
+      "model_net_profit_inr": 430449.51,
+      "ground_truth_net_profit_inr": 22832.75
+    },
+    "optimizer_equal_spend_to_rules": {
+      "model_trade_spend_inr": 1477489.19,
+      "model_net_profit_inr": 430449.51,
+      "ground_truth_net_profit_inr": 22832.75,
+      "gt_lift_vs_rules_inr": 458655.54,
+      "gt_lift_vs_last_year_inr": 1572638.14
+    }
+  },
+  "full_budget_by_retailer": {
+    "RET-A": {
+      "status": "OPTIMAL",
+      "n_candidates": 5280,
+      "n_events": 22,
+      "budget_inr": 1500000.0,
+      "model_trade_spend_inr": 428978.22,
+      "model_net_profit_inr": 122634.59,
+      "ground_truth": {
+        "n_events": 22,
+        "true_igp_inr": 408836.73,
+        "true_promo_cost_inr": 395207.92,
+        "true_net_profit_inr": 13628.81,
+        "true_trade_spend_inr": 427272.05
+      },
+      "open_violations": 0,
+      "rounds_used": 1,
+      "additivity_check": {
+        "summed_event_net_profit_inr": 122634.59,
+        "joint_simulated_net_profit_inr": 122634.59,
+        "difference_inr": 0.0,
+        "n_overlapping_dip_pairs": 0,
+        "note": "No overlapping 2-week post-promo dips detected (min_gap=3)."
+      },
+      "runtime_seconds": 0.207
+    },
+    "RET-B": {
+      "status": "OPTIMAL",
+      "n_candidates": 7200,
+      "n_events": 36,
+      "budget_inr": 1100000.0,
+      "model_trade_spend_inr": 590683.73,
+      "model_net_profit_inr": 192123.42,
+      "ground_truth": {
+        "n_events": 36,
+        "true_igp_inr": 597751.9,
+        "true_promo_cost_inr": 556866.58,
+        "true_net_profit_inr": 40885.31,
+        "true_trade_spend_inr": 590868.39
+      },
+      "open_violations": 0,
+      "rounds_used": 1,
+      "additivity_check": {
+        "summed_event_net_profit_inr": 192123.42,
+        "joint_simulated_net_profit_inr": 192123.42,
+        "difference_inr": 0.0,
+        "n_overlapping_dip_pairs": 0,
+        "note": "No overlapping 2-week post-promo dips detected (min_gap=3)."
+      },
+      "runtime_seconds": 0.296
+    },
+    "RET-C": {
+      "status": "OPTIMAL",
+      "n_candidates": 4320,
+      "n_events": 29,
+      "budget_inr": 850000.0,
+      "model_trade_spend_inr": 457827.24,
+      "model_net_profit_inr": 115691.5,
+      "ground_truth": {
+        "n_events": 29,
+        "true_igp_inr": 376308.18,
+        "true_promo_cost_inr": 407989.56,
+        "true_net_profit_inr": -31681.37,
+        "true_trade_spend_inr": 446695.38
+      },
+      "open_violations": 0,
+      "rounds_used": 1,
+      "additivity_check": {
+        "summed_event_net_profit_inr": 115691.5,
+        "joint_simulated_net_profit_inr": 115691.5,
+        "difference_inr": 0.0,
+        "n_overlapping_dip_pairs": 0,
+        "note": "No overlapping 2-week post-promo dips detected (min_gap=4)."
+      },
+      "runtime_seconds": 0.24
+    }
+  },
+  "equal_spend_by_retailer": {
+    "RET-A": {
+      "status": "OPTIMAL",
+      "n_events": 22,
+      "budget_cap_inr": 881861.06,
+      "model_trade_spend_inr": 428978.22,
+      "model_net_profit_inr": 122634.59,
+      "ground_truth": {
+        "n_events": 22,
+        "true_igp_inr": 408836.73,
+        "true_promo_cost_inr": 395207.92,
+        "true_net_profit_inr": 13628.81,
+        "true_trade_spend_inr": 427272.05
+      },
+      "open_violations": 0
+    },
+    "RET-B": {
+      "status": "OPTIMAL",
+      "n_events": 36,
+      "budget_cap_inr": 822632.2,
+      "model_trade_spend_inr": 590683.73,
+      "model_net_profit_inr": 192123.42,
+      "ground_truth": {
+        "n_events": 36,
+        "true_igp_inr": 597751.9,
+        "true_promo_cost_inr": 556866.58,
+        "true_net_profit_inr": 40885.31,
+        "true_trade_spend_inr": 590868.39
+      },
+      "open_violations": 0
+    },
+    "RET-C": {
+      "status": "OPTIMAL",
+      "n_events": 29,
+      "budget_cap_inr": 578509.62,
+      "model_trade_spend_inr": 457827.24,
+      "model_net_profit_inr": 115691.5,
+      "ground_truth": {
+        "n_events": 29,
+        "true_igp_inr": 376308.18,
+        "true_promo_cost_inr": 407989.56,
+        "true_net_profit_inr": -31681.37,
+        "true_trade_spend_inr": 446695.38
+      },
+      "open_violations": 0
+    }
+  },
+  "top_5_picked_skus_across_retailers": [
+    {
+      "sku": "SKU-001",
+      "events": 6
+    },
+    {
+      "sku": "SKU-012",
+      "events": 6
+    },
+    {
+      "sku": "SKU-018",
+      "events": 6
+    },
+    {
+      "sku": "SKU-020",
+      "events": 6
+    },
+    {
+      "sku": "SKU-028",
+      "events": 6
+    }
+  ],
+  "inject_fault_demo": {
+    "retailer": "RET-A",
+    "fault": "slot_limit",
+    "rounds_used": 2,
+    "final_open_violations": 0,
+    "trace": [
+      {
+        "round": 1,
+        "n_events": 28,
+        "n_violations": 1,
+        "violation_rules": [
+          "SLOT_LIMIT_EXCEEDED"
+        ],
+        "constraints_added": [
+          "added_rule:slot_limit"
+        ]
+      },
+      {
+        "round": 2,
+        "n_events": 22,
+        "n_violations": 0,
+        "violation_rules": [],
+        "constraints_added": []
+      }
+    ]
+  }
+}

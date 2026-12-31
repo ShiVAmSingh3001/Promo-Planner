@@ -1,0 +1,52 @@
+{
+  "quarter": "Y4-Q4",
+  "note": "REPORTING ONLY \u2014 no model or setting changed.",
+  "oracle_perfect_knowledge_total": {
+    "n_events": 46,
+    "trade_spend_inr": 937869.64,
+    "igp_inr": 967888.39,
+    "promo_cost_inr": 840870.02,
+    "net_profit_inr": 127018.36
+  },
+  "oracle_by_retailer": {
+    "RET-A": {
+      "status": "OPTIMAL",
+      "n_events": 11,
+      "trade_spend_inr": 259917.27,
+      "igp_inr": 266044.09,
+      "promo_cost_inr": 231124.44,
+      "net_profit_inr": 34919.65,
+      "open_violations": 0
+    },
+    "RET-B": {
+      "status": "OPTIMAL",
+      "n_events": 24,
+      "trade_spend_inr": 447749.65,
+      "igp_inr": 478312.04,
+      "promo_cost_inr": 411657.6,
+      "net_profit_inr": 66654.44,
+      "open_violations": 0
+    },
+    "RET-C": {
+      "status": "OPTIMAL",
+      "n_events": 11,
+      "trade_spend_inr": 230202.72,
+      "igp_inr": 223532.26,
+      "promo_cost_inr": 198087.98,
+      "net_profit_inr": 25444.27,
+      "open_violations": 0
+    }
+  },
+  "our_plan_ground_truth_total": {
+    "n_events": 87,
+    "trade_spend_inr": 1464835.82,
+    "net_profit_inr": 22832.75
+  },
+  "no_promotions_total": {
+    "n_events": 0,
+    "trade_spend_inr": 0.0,
+    "net_profit_inr": 0.0
+  },
+  "oracle_minus_ours_inr": 104185.61,
+  "share_of_oracle_profit_captured": 0.1798
+}

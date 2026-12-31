@@ -187,13 +187,21 @@ def _evaluate_all_8_rules(
     ]
 
 
+def _report_path(filename: str) -> Path:
+    """Prefer live data/generated/<filename>, falling back to tracked eval/reports/<filename> on fresh deploys."""
+    local = Path(_cfg().data.output_dir) / filename
+    if local.exists():
+        return local
+    fallback = Path("eval/reports") / filename
+    return fallback
+
+
 def _seed_active_state_if_empty(store: AgentSQLiteStore) -> ScenarioState:
     st = store.load_state(ACTIVE_SCENARIO_KEY)
     if st is not None:
         return st
 
-    cfg = _cfg()
-    plans_path = Path(cfg.data.output_dir) / "phase4_plans.json"
+    plans_path = _report_path("phase4_plans.json")
     if not plans_path.exists():
         empty = ScenarioState(scenario_id=ACTIVE_SCENARIO_KEY, request_text="No plan generated yet.")
         store.save_state(empty)
@@ -354,9 +362,8 @@ def _enrich_state_response(st: ScenarioState, store: AgentSQLiteStore) -> Dict[s
 
 
 def _load_benchmarks_safe() -> Dict[str, Any]:
-    out_dir = Path("data/generated")
-    p4_path = out_dir / "phase4_eval_summary.json"
-    ora_path = out_dir / "phase4_oracle_benchmark.json"
+    p4_path = _report_path("phase4_eval_summary.json")
+    ora_path = _report_path("phase4_oracle_benchmark.json")
     res: Dict[str, Any] = {
         "no_promotions_net_profit_inr": 0.0,
         "last_year_net_profit_inr": None,
@@ -765,12 +772,16 @@ def api_quality() -> Dict[str, Any]:
     store = _store()
     st = _seed_active_state_if_empty(store)
 
-    p3 = json.loads((out_dir / "phase3_backtest_summary.json").read_text(encoding="utf-8")) if (out_dir / "phase3_backtest_summary.json").exists() else {}
-    p4 = json.loads((out_dir / "phase4_eval_summary.json").read_text(encoding="utf-8")) if (out_dir / "phase4_eval_summary.json").exists() else {}
-    ora = json.loads((out_dir / "phase4_oracle_benchmark.json").read_text(encoding="utf-8")) if (out_dir / "phase4_oracle_benchmark.json").exists() else {}
-    demo_t = json.loads((out_dir / "phase6_demo_truth_report.json").read_text(encoding="utf-8")) if (out_dir / "phase6_demo_truth_report.json").exists() else {}
+    p3_path = _report_path("phase3_backtest_summary.json")
+    p4_path = _report_path("phase4_eval_summary.json")
+    ora_path = _report_path("phase4_oracle_benchmark.json")
+    demo_path = _report_path("phase6_demo_truth_report.json")
+    p3 = json.loads(p3_path.read_text(encoding="utf-8")) if p3_path.exists() else {}
+    p4 = json.loads(p4_path.read_text(encoding="utf-8")) if p4_path.exists() else {}
+    ora = json.loads(ora_path.read_text(encoding="utf-8")) if ora_path.exists() else {}
+    demo_t = json.loads(demo_path.read_text(encoding="utf-8")) if demo_path.exists() else {}
 
-    sku_cal_path = out_dir / "phase3_sku_calibration.csv"
+    sku_cal_path = _report_path("phase3_sku_calibration.csv")
     sku_cal = pd.read_csv(sku_cal_path).head(15).to_dict(orient="records") if sku_cal_path.exists() else []
 
     live_genai = json.loads(Path("eval/genai/live_eval_report.json").read_text(encoding="utf-8")) if Path("eval/genai/live_eval_report.json").exists() else {}

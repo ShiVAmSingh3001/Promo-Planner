@@ -1,0 +1,56 @@
+{
+  "note": "REPORTING ONLY \u2014 no model or setting changed.",
+  "scenario": "Hold budget, push new flavours, avoid weeks when competitor promotes",
+  "demo_plan_total": {
+    "n_events": 86,
+    "model_net_profit_inr": 410510.89,
+    "new_flavour_profit_cost_model_inr": 2916.39,
+    "true_trade_spend_inr": 1442176.79,
+    "true_igp_inr": 1347744.0,
+    "true_promo_cost_inr": 1347678.34,
+    "true_net_profit_inr": 65.65
+  },
+  "no_promotions_total": {
+    "n_events": 0,
+    "true_trade_spend_inr": 0.0,
+    "true_net_profit_inr": 0.0
+  },
+  "by_retailer": {
+    "RET-A": {
+      "n_events": 23,
+      "model_net_profit_inr": 113255.03,
+      "new_flavour_profit_cost_model_inr": 2462.81,
+      "ground_truth": {
+        "n_events": 23,
+        "true_igp_inr": 410626.2,
+        "true_promo_cost_inr": 409719.59,
+        "true_net_profit_inr": 906.6,
+        "true_trade_spend_inr": 444980.94
+      }
+    },
+    "RET-B": {
+      "n_events": 36,
+      "model_net_profit_inr": 189341.96,
+      "new_flavour_profit_cost_model_inr": 453.58,
+      "ground_truth": {
+        "n_events": 36,
+        "true_igp_inr": 591876.6,
+        "true_promo_cost_inr": 557920.85,
+        "true_net_profit_inr": 33955.75,
+        "true_trade_spend_inr": 588757.98
+      }
+    },
+    "RET-C": {
+      "n_events": 27,
+      "model_net_profit_inr": 107913.9,
+      "new_flavour_profit_cost_model_inr": 0.0,
+      "ground_truth": {
+        "n_events": 27,
+        "true_igp_inr": 345241.2,
+        "true_promo_cost_inr": 380037.9,
+        "true_net_profit_inr": -34796.7,
+        "true_trade_spend_inr": 408437.87
+      }
+    }
+  }
+}
