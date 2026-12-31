@@ -1,0 +1,335 @@
+{
+  "format_note": "Converted verbatim from eval/genai/my_intents.txt without fixing typos, rewording, or altering expected answers.",
+  "defaults_for_omitted_fields": {
+    "retailers": ["RET-A", "RET-B", "RET-C"],
+    "quarter": "Y4-Q4 (no 'next' normalization exists in ScenarioSpec)",
+    "budget_change_pct": 0.0,
+    "priority_categories": [],
+    "priority_skus": [],
+    "weeks_to_avoid": [],
+    "depth_cap": null,
+    "excluded_skus": [],
+    "needs_clarification": false,
+    "clarification_question": null
+  },
+  "schema_gaps_flagged": [
+    "priority: 'new flavours' (items 8, 9, 14) has no field in ScenarioSpec (only priority_categories and priority_skus).",
+    "avoid: 'competitor promo weeks' (items 9, 16) has no field in ScenarioSpec (only weeks_to_avoid: list[int] 1..13).",
+    "quarter: 'next' (items 2, 3, 11) has no 'next' mapping in ScenarioSpec (default is 'Y4-Q4').",
+    "Short quarter strings like 'Q2' (items 1, 8, 10, 13) vs 'Y4-Q2': scorer compares quarter suffix (Q1-Q4) separately and reports exact string too."
+  ],
+  "example_item_id": 1,
+  "items": [
+    {
+      "id": 1,
+      "text": "pls plan Q2 for retailer A",
+      "expected": {
+        "retailers": ["RET-A"],
+        "quarter": "Y4-Q2",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: A | quarter: Q2 | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 2,
+      "text": "RET-C next quarter, keep spend flat",
+      "expected": {
+        "retailers": ["RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: C | quarter: next | budget change: 0% | ask back: no",
+      "unmapped_expectations": ["quarter: next (no mapping in ScenarioSpec; default Y4-Q4)"]
+    },
+    {
+      "id": 3,
+      "text": "make a promo calender for all three retailers for nxt qtr",
+      "expected": {
+        "retailers": ["RET-A", "RET-B", "RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: A, B, C | quarter: next | ask back: no",
+      "unmapped_expectations": ["quarter: next (no mapping in ScenarioSpec; default Y4-Q4)"]
+    },
+    {
+      "id": 4,
+      "text": "for B dont go above 15% off",
+      "expected": {
+        "retailers": ["RET-B"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": 0.15,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: B | max discount: 15% | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 5,
+      "text": "trim Retailer A budget by 10 percent",
+      "expected": {
+        "retailers": ["RET-A"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -10.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: A | budget change: -10% | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 6,
+      "text": "leave SKU-016 out of C's plan",
+      "expected": {
+        "retailers": ["RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": ["SKU-016"],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: C | excluded products: SKU-016 | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 7,
+      "text": "we can spend 5% more at B this time",
+      "expected": {
+        "retailers": ["RET-B"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 5.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: B | budget change: +5% | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 8,
+      "text": "plan A for Q3, focus on new flavours",
+      "expected": {
+        "retailers": ["RET-A"],
+        "quarter": "Y4-Q3",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: A | quarter: Q3 | priority: new flavours | ask back: no",
+      "unmapped_expectations": ["priority: new flavours (not in ScenarioSpec schema)"]
+    },
+    {
+      "id": 9,
+      "text": "hold the budget, push new flavors and avoid weeks when competitor is running promos, retailer B",
+      "expected": {
+        "retailers": ["RET-B"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: B | budget change: 0% | priority: new flavours | avoid: competitor promo weeks | ask back: no",
+      "unmapped_expectations": [
+        "priority: new flavours (not in ScenarioSpec schema)",
+        "avoid: competitor promo weeks (not in ScenarioSpec schema)"
+      ]
+    },
+    {
+      "id": 10,
+      "text": "A and C for Q1, cut budget 8% and keep discounts max 25",
+      "expected": {
+        "retailers": ["RET-A", "RET-C"],
+        "quarter": "Y4-Q1",
+        "budget_change_pct": -8.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": 0.25,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: A, C | quarter: Q1 | budget change: -8% | max discount: 25% | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 11,
+      "text": "RET-B nxt qtr: no SKU-003 or SKU-021, same money as before",
+      "expected": {
+        "retailers": ["RET-B"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": ["SKU-003", "SKU-021"],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: B | quarter: next | budget change: 0% | excluded products: SKU-003, SKU-021 | ask back: no",
+      "unmapped_expectations": ["quarter: next (no mapping in ScenarioSpec; default Y4-Q4)"]
+    },
+    {
+      "id": 12,
+      "text": "for retailer C skip first 2 weeks of the quarter and dont go over 20% off",
+      "expected": {
+        "retailers": ["RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [1, 2],
+        "depth_cap": 0.20,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: C | avoid weeks: 1, 2 | max discount: 20% | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 13,
+      "text": "All retailers Q4. budget up 12%, but nothing in week 13",
+      "expected": {
+        "retailers": ["RET-A", "RET-B", "RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 12.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [13],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: A, B, C | quarter: Q4 | budget change: +12% | avoid weeks: 13 | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 14,
+      "text": "i want less spend at A, like 15% less, and push new flavours",
+      "expected": {
+        "retailers": ["RET-A"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": -15.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": null,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: A | budget change: -15% | priority: new flavours | ask back: no",
+      "unmapped_expectations": ["priority: new flavours (not in ScenarioSpec schema)"]
+    },
+    {
+      "id": 15,
+      "text": "B plan - max discount thirty percent, drop SKU-040, avoid week 6 and 7",
+      "expected": {
+        "retailers": ["RET-B"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [6, 7],
+        "depth_cap": 0.30,
+        "excluded_skus": ["SKU-040"],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: B | max discount: 30% | excluded products: SKU-040 | avoid weeks: 6, 7 | ask back: no",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 16,
+      "text": "dont increase spend for C, max 10% off, and stay away from competitor promo weeks",
+      "expected": {
+        "retailers": ["RET-C"],
+        "quarter": "Y4-Q4",
+        "budget_change_pct": 0.0,
+        "priority_categories": [],
+        "priority_skus": [],
+        "weeks_to_avoid": [],
+        "depth_cap": 0.10,
+        "excluded_skus": [],
+        "needs_clarification": false
+      },
+      "raw_label": "retailer: C | budget change: 0% | max discount: 10% | avoid: competitor promo weeks | ask back: no",
+      "unmapped_expectations": ["avoid: competitor promo weeks (not in ScenarioSpec schema)"]
+    },
+    {
+      "id": 17,
+      "text": "cut the budget a bit for B",
+      "expected": {
+        "needs_clarification": true
+      },
+      "raw_label": "ask back: yes (how much?)",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 18,
+      "text": "plan only for the good retailer",
+      "expected": {
+        "needs_clarification": true
+      },
+      "raw_label": "ask back: yes (which retailer?)",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 19,
+      "text": "avoid the busy weeks and give bigger discounts",
+      "expected": {
+        "needs_clarification": true
+      },
+      "raw_label": "ask back: yes (which weeks, and how big?)",
+      "unmapped_expectations": []
+    },
+    {
+      "id": 20,
+      "text": "increase A budget 10% but dont spend more than last year",
+      "expected": {
+        "needs_clarification": true
+      },
+      "raw_label": "ask back: yes (the two conditions conflict)",
+      "unmapped_expectations": []
+    }
+  ]
+}

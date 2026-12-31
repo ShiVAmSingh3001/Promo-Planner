@@ -1,0 +1,59 @@
+1. pls plan Q2 for retailer A
+   retailer: A | quarter: Q2 | ask back: no
+
+2. RET-C next quarter, keep spend flat
+   retailer: C | quarter: next | budget change: 0% | ask back: no
+
+3. make a promo calender for all three retailers for nxt qtr
+   retailer: A, B, C | quarter: next | ask back: no
+
+4. for B dont go above 15% off
+   retailer: B | max discount: 15% | ask back: no
+
+5. trim Retailer A budget by 10 percent
+   retailer: A | budget change: -10% | ask back: no
+
+6. leave SKU-016 out of C's plan
+   retailer: C | excluded products: SKU-016 | ask back: no
+
+7. we can spend 5% more at B this time
+   retailer: B | budget change: +5% | ask back: no
+
+8. plan A for Q3, focus on new flavours
+   retailer: A | quarter: Q3 | priority: new flavours | ask back: no
+
+9. hold the budget, push new flavors and avoid weeks when competitor is running promos, retailer B
+   retailer: B | budget change: 0% | priority: new flavours | avoid: competitor promo weeks | ask back: no
+
+10. A and C for Q1, cut budget 8% and keep discounts max 25
+    retailer: A, C | quarter: Q1 | budget change: -8% | max discount: 25% | ask back: no
+
+11. RET-B nxt qtr: no SKU-003 or SKU-021, same money as before
+    retailer: B | quarter: next | budget change: 0% | excluded products: SKU-003, SKU-021 | ask back: no
+
+12. for retailer C skip first 2 weeks of the quarter and dont go over 20% off
+    retailer: C | avoid weeks: 1, 2 | max discount: 20% | ask back: no
+
+13. All retailers Q4. budget up 12%, but nothing in week 13
+    retailer: A, B, C | quarter: Q4 | budget change: +12% | avoid weeks: 13 | ask back: no
+
+14. i want less spend at A, like 15% less, and push new flavours
+    retailer: A | budget change: -15% | priority: new flavours | ask back: no
+
+15. B plan - max discount thirty percent, drop SKU-040, avoid week 6 and 7
+    retailer: B | max discount: 30% | excluded products: SKU-040 | avoid weeks: 6, 7 | ask back: no
+
+16. dont increase spend for C, max 10% off, and stay away from competitor promo weeks
+    retailer: C | budget change: 0% | max discount: 10% | avoid: competitor promo weeks | ask back: no
+
+17. cut the budget a bit for B
+    ask back: yes (how much?)
+
+18. plan only for the good retailer
+    ask back: yes (which retailer?)
+
+19. avoid the busy weeks and give bigger discounts
+    ask back: yes (which weeks, and how big?)
+
+20. increase A budget 10% but dont spend more than last year
+    ask back: yes (the two conditions conflict)

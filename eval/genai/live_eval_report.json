@@ -1,0 +1,440 @@
+{
+  "smoke_tests": {
+    "small:gemini-3.1-flash-lite": "OK -> 'OK.'",
+    "main:gemini-3.5-flash-lite": "OK -> 'OK'",
+    "embed:gemini-embedding-001": "OK -> dim=3072"
+  },
+  "contracts_live": {
+    "n_contracts": 50,
+    "n_fields_total": 650,
+    "field_level_f1": 1.0,
+    "per_field_accuracy": {
+      "retailer_id": 1.0,
+      "retailer_name": 1.0,
+      "effective_quarter": 1.0,
+      "quarterly_budget_inr": 1.0,
+      "slot_limit_per_week": 1.0,
+      "margin_floor": 1.0,
+      "funding_share": 1.0,
+      "allowed_depths": 1.0,
+      "display_fee_inr": 1.0,
+      "feature_fee_inr": 1.0,
+      "blackout_weeks_in_quarter": 1.0,
+      "max_events_per_sku_quarter": 1.0,
+      "min_gap_weeks": 1.0
+    },
+    "n_failures": 0,
+    "failures": []
+  },
+  "rag_live": {
+    "retrieval_backend": "gemini_embedding+bm25",
+    "n_answerable": 25,
+    "n_unanswerable": 5,
+    "recall_at_5": 1.0,
+    "citation_validity_rate": 1.0,
+    "target_doc_cited_rate": 1.0,
+    "abstention_accuracy": 1.0,
+    "answerable_failures": [],
+    "unanswerable_failures": []
+  },
+  "intents_100_live": {
+    "n_intents": 100,
+    "exact_match": 100,
+    "exact_match_rate": 1.0,
+    "n_failures": 0,
+    "failures": []
+  },
+  "narrative_live": {
+    "n_retailers": 3,
+    "planner_summaries_grounded_rate": 1.0,
+    "planner_summaries_used_template": 3,
+    "retailer_pitches_grounded_rate": 1.0,
+    "retailer_pitches_used_template": 1,
+    "internal_term_leaks_in_pitch": 0,
+    "details": {
+      "RET-A": {
+        "summary_grounded": true,
+        "summary_used_template_fallback": true,
+        "summary_validation_errors": [
+          "Literal number/symbol outside placeholder: ['10', '90', '10', '90', '10']",
+          "Number/quantity word outside placeholder: ['five', 'four', 'three', 'two']"
+        ],
+        "summary_text": "Plan for RET-A (Y4-Q4) proposes 22 events with trade spend of \u20b9428,978 against a budget of \u20b91,500,000. Expected incremental gross profit is \u20b9469,860, promo cost is \u20b9347,225, and net profit is \u20b9122,635, with 0 open constraint violations. One standout event is SKU-001 in Week 6 at 10% off, forecast at 5,692 units (range 5,179\u20136,315), net profit \u20b914,013 and ROI 74.6%.",
+        "pitch_grounded": true,
+        "pitch_used_template_fallback": true,
+        "pitch_validation_errors": [
+          "Number/quantity word outside placeholder: ['five', 'four', 'three', 'two']"
+        ],
+        "pitch_leaks": [],
+        "pitch_text": "Proposed promotional calendar for RET-A (Y4-Q4) includes 5 consumer-facing events. SKU-001 in Week 6: price_off at 10% off (promo shelf price \u20b945.90, supplier funding \u20b93.57 per unit, projected volume 5,692 units). SKU-033 in Week 6: price_off at 10% off (promo shelf price \u20b953.10, supplier funding \u20b94.13 per unit, projected volume 5,389 units). SKU-018 in Week 6: price_off at 10% off (promo shelf price \u20b976.50, supplier funding \u20b95.95 per unit, projected volume 4,375 units). SKU-038 in Week 6: price_off at 10% off (promo shelf price \u20b996.30, supplier funding \u20b97.49 per unit, projected volume 4,342 units). SKU-019 in Week 6: price_off at 10% off (promo shelf price \u20b950.40, supplier funding \u20b93.92 per unit, projected volume 5,892 units)."
+      },
+      "RET-B": {
+        "summary_grounded": true,
+        "summary_used_template_fallback": true,
+        "summary_validation_errors": [
+          "Literal number/symbol outside placeholder: [',', ',', ',', ',', ',']",
+          "Number/quantity word outside placeholder: ['five', 'four', 'three', 'two']"
+        ],
+        "summary_text": "Plan for RET-B (Y4-Q4) proposes 36 events with trade spend of \u20b9590,684 against a budget of \u20b91,100,000. Expected incremental gross profit is \u20b9681,596, promo cost is \u20b9489,472, and net profit is \u20b9192,123, with 0 open constraint violations. One standout event is SKU-001 in Week 6 at 10% off, forecast at 5,732 units (range 5,255\u20136,223), net profit \u20b914,622 and ROI 86.7%.",
+        "pitch_grounded": true,
+        "pitch_used_template_fallback": false,
+        "pitch_validation_errors": [],
+        "pitch_leaks": [],
+        "pitch_text": "We are pleased to present 5 promotional opportunities to drive growth. During Week 6, we will feature SKU-001 with a price_off at \u20b945.90, SKU-038 at \u20b996.30, SKU-033 at \u20b953.10, and SKU-018 at \u20b976.50. These events utilize a 10% discount to generate significant unit volume. Finally, we propose a repeat event for SKU-001 in Week 9 at \u20b945.90 to maintain momentum. Each activation is designed to support the category throughout the quarter."
+      },
+      "RET-C": {
+        "summary_grounded": true,
+        "summary_used_template_fallback": true,
+        "summary_validation_errors": [
+          "Number/quantity word outside placeholder: ['five', 'four', 'three', 'two']"
+        ],
+        "summary_text": "Plan for RET-C (Y4-Q4) proposes 29 events with trade spend of \u20b9457,827 against a budget of \u20b9850,000. Expected incremental gross profit is \u20b9472,887, promo cost is \u20b9357,195, and net profit is \u20b9115,692, with 0 open constraint violations. One standout event is SKU-001 in Week 6 at 10% off, forecast at 5,148 units (range 4,642\u20135,608), net profit \u20b913,915 and ROI 88.9%.",
+        "pitch_grounded": true,
+        "pitch_used_template_fallback": false,
+        "pitch_validation_errors": [],
+        "pitch_leaks": [],
+        "pitch_text": "We are excited to partner with you on a series of promotional events designed to drive strong category growth and shopper engagement. \n\nFor SKU-001, we have planned a price_off event during week Week 6, featuring a promotional shelf price of \u20b945.90 and robust unit velocity forecasts. \n\nSimultaneously, SKU-033 will feature a price_off mechanic in week Week 6 at a shelf price of \u20b953.10, followed by an additional promotional push for both SKU-001 and SKU-033 in week Week 13 and week Week 13 respectively, utilizing the price_off mechanic with attractive shelf pricing at \u20b945.90 and \u20b953.10. \n\nFinally, we will support SKU-038 with a price_off execution in week Week 6 priced at \u20b996.30. \n\nAcross all events, our shared goal is to maximize basket size and deliver exceptional value to shoppers."
+      }
+    }
+  },
+  "my_intents_20_live": {
+    "n_intents": 20,
+    "exact_match_strict": 11,
+    "exact_match_strict_rate": 0.55,
+    "exact_match_quarter_normalized": 12,
+    "exact_match_quarter_normalized_rate": 0.6,
+    "failures": [
+      {
+        "id": 1,
+        "text": "pls plan Q2 for retailer A",
+        "pred": {
+          "retailers": [
+            "RET-A"
+          ],
+          "quarter": "Y4-Q2",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-A"
+          ],
+          "quarter": "Y4-Q2",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [],
+        "quarter_norm_match": false
+      },
+      {
+        "id": 3,
+        "text": "make a promo calender for all three retailers for nxt qtr",
+        "pred": {
+          "retailers": [
+            "RET-A",
+            "RET-B",
+            "RET-C"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-A",
+            "RET-B",
+            "RET-C"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [
+          "quarter: next (no mapping in ScenarioSpec; default Y4-Q4)"
+        ],
+        "quarter_norm_match": false
+      },
+      {
+        "id": 4,
+        "text": "for B dont go above 15% off",
+        "pred": {
+          "retailers": [
+            "RET-B"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": 0.15,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-B"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": 0.15,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [],
+        "quarter_norm_match": false
+      },
+      {
+        "id": 7,
+        "text": "we can spend 5% more at B this time",
+        "pred": {
+          "retailers": [
+            "RET-B"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 5.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-B"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 5.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [],
+        "quarter_norm_match": false
+      },
+      {
+        "id": 8,
+        "text": "plan A for Q3, focus on new flavours",
+        "pred": {
+          "retailers": [
+            "RET-A"
+          ],
+          "quarter": "Y4-Q3",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-A"
+          ],
+          "quarter": "Y4-Q3",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [
+          "priority: new flavours (not in ScenarioSpec schema)"
+        ],
+        "quarter_norm_match": false
+      },
+      {
+        "id": 9,
+        "text": "hold the budget, push new flavors and avoid weeks when competitor is running promos, retailer B",
+        "pred": {
+          "retailers": [
+            "RET-B"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [
+            "new flavors"
+          ],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-B"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [
+          "priority: new flavours (not in ScenarioSpec schema)",
+          "avoid: competitor promo weeks (not in ScenarioSpec schema)"
+        ],
+        "quarter_norm_match": false
+      },
+      {
+        "id": 10,
+        "text": "A and C for Q1, cut budget 8% and keep discounts max 25",
+        "pred": {
+          "retailers": [
+            "RET-A",
+            "RET-C"
+          ],
+          "quarter": "Y1-Q1",
+          "budget_change_pct": -8.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": 0.25,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "expected": {
+          "retailers": [
+            "RET-A",
+            "RET-C"
+          ],
+          "quarter": "Y4-Q1",
+          "budget_change_pct": -8.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": 0.25,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [],
+        "quarter_norm_match": true
+      },
+      {
+        "id": 14,
+        "text": "i want less spend at A, like 15% less, and push new flavours",
+        "pred": {
+          "retailers": [
+            "RET-A"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": -15.0,
+          "priority_categories": [],
+          "priority_skus": [
+            "new flavours"
+          ],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-A"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": -15.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": null,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [
+          "priority: new flavours (not in ScenarioSpec schema)"
+        ],
+        "quarter_norm_match": false
+      },
+      {
+        "id": 16,
+        "text": "dont increase spend for C, max 10% off, and stay away from competitor promo weeks",
+        "pred": {
+          "retailers": [
+            "RET-C"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": 0.1,
+          "excluded_skus": [],
+          "needs_clarification": true
+        },
+        "expected": {
+          "retailers": [
+            "RET-C"
+          ],
+          "quarter": "Y4-Q4",
+          "budget_change_pct": 0.0,
+          "priority_categories": [],
+          "priority_skus": [],
+          "weeks_to_avoid": [],
+          "depth_cap": 0.1,
+          "excluded_skus": [],
+          "needs_clarification": false
+        },
+        "unmapped_expectations": [
+          "avoid: competitor promo weeks (not in ScenarioSpec schema)"
+        ],
+        "quarter_norm_match": false
+      }
+    ]
+  },
+  "cost_log_proof": {
+    "new_log_entries": 208,
+    "by_provider": {
+      "gemini": 208
+    },
+    "by_model": {
+      "gemini-3.1-flash-lite": 197,
+      "gemini-3.5-flash-lite": 11
+    },
+    "by_task": {
+      "contract_extraction": 50,
+      "rag_answer": 26,
+      "intent_parsing": 120,
+      "planner_narrative": 6,
+      "retailer_pitch": 6
+    },
+    "cached_hits": 47,
+    "fallbacks_used": 1,
+    "prompt_tokens_total": 86554,
+    "completion_tokens_total": 54499,
+    "estimated_cost_usd_total": 0.030459
+  }
+}
