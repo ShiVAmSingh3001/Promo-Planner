@@ -34,9 +34,11 @@ logs/
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+*.tsbuildinfo
 
-# OS / IDE
+# OS / IDE / Office lock files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+~$*
