@@ -75,6 +75,7 @@ def build_promo_planner_graph(
     force_persistent_violation: bool = False,
     precomputed_models: Optional[tuple[pd.DataFrame, Any]] = None,
     n_mc_draws: int = 80,
+    on_optimizer_inputs: Optional[Any] = None,
 ):
     """Compile the LangGraph workflow with SQLite audit logging and human gate interrupt."""
     cfg: AppConfig = load_config(config_path)
@@ -123,6 +124,9 @@ def build_promo_planner_graph(
             holidays_df = query_sqlite("SELECT * FROM holidays", sqlite_data_path)
             sales_df = query_sqlite("SELECT * FROM sales_weekly", sqlite_data_path)
             shipments_df = query_sqlite("SELECT * FROM shipments", sqlite_data_path)
+            # SQLite stores booleans as 0/1 ints; restore bool dtype at boundary
+            stores_df["is_holdout"] = stores_df["is_holdout"].astype(bool)
+            holidays_df["is_holiday"] = holidays_df["is_holiday"].astype(bool)
             return products_df, stores_df, holidays_df, sales_df, shipments_df
 
         products_df, stores_df, holidays_df, sales_df, shipments_df = call_with_permission(
@@ -292,6 +296,11 @@ def build_promo_planner_graph(
         ctx["base_cands"] = base_by_ret
         ctx["prio_cands"] = prio_by_ret
         ctx["prio_skus"] = prio_skus
+        ctx["avoid_weeks_by_ret"] = {
+            ret_id: sorted(set(st.spec.weeks_to_avoid) | set(comp_weeks_by_ret.get(ret_id, [])))
+            for ret_id in st.spec.retailers
+        }
+        ctx["repaired_faults"] = set()
 
         total_cands = sum(len(v) for v in prio_by_ret.values())
         _append_trace(
@@ -301,12 +310,106 @@ def build_promo_planner_graph(
         store.save_state(st)
         return {"state": st.model_dump()}
 
-    def optimize_and_check(payload: GraphPayload) -> GraphPayload:
-        """Solve MIP and validate with independent constraint checker (max 3 rounds)."""
+    def optimization_agent(payload: GraphPayload) -> GraphPayload:
+        """Build/solve the MIP per retailer (loops with constraint_agent up to max_loops)."""
         t0 = time.perf_counter()
         st = ScenarioState.model_validate(payload["state"])
         assert st.spec is not None
         ctx = runtime_ctx[st.scenario_id]
+        st.loop_count += 1
+        contracts: Dict[str, ContractTerms] = ctx["contracts"]
+        repaired_faults = ctx.get("repaired_faults", set())
+
+        if on_optimizer_inputs is not None:
+            on_optimizer_inputs(
+                {
+                    "round": st.loop_count,
+                    "retailers": list(st.spec.retailers),
+                    "contracts": {k: v.model_dump() for k, v in contracts.items()},
+                    "prio_skus": list(ctx["prio_skus"]),
+                    "avoid_weeks_by_ret": dict(ctx["avoid_weeks_by_ret"]),
+                    "base_cands_count": {k: len(v) for k, v in ctx["base_cands"].items()},
+                    "prio_cands_skus": {k: sorted({c.sku for c in v}) for k, v in ctx["prio_cands"].items()},
+                    "prio_cands_weeks": {k: sorted({c.week_in_quarter for c in v}) for k, v in ctx["prio_cands"].items()},
+                    "prio_cands_depths": {k: sorted({round(c.depth, 4) for c in v}) for k, v in ctx["prio_cands"].items()},
+                }
+            )
+
+        total_events = 0
+        for ret_id in st.spec.retailers:
+            bc = ctx["base_cands"][ret_id]
+            pc = ctx["prio_cands"][ret_id]
+            active_fault = None if (inject_fault in repaired_faults) else inject_fault
+
+            if ctx["prio_skus"]:
+                # Compare unprioritized vs prioritized under identical hard constraints
+                def _solve_p(rid=ret_id, b=bc, p=pc, af=active_fault):
+                    if af:
+                        b_res = solve_retailer_plan(
+                            rid, b, contracts[rid], max_check_rounds=1,
+                            time_limit_seconds=cfg.optimizer.max_solver_seconds, inject_fault=af,
+                        )
+                        p_res = solve_retailer_plan(
+                            rid, p, contracts[rid], max_check_rounds=1,
+                            time_limit_seconds=cfg.optimizer.max_solver_seconds, inject_fault=af,
+                        )
+                        return {
+                            "base_plan": b_res,
+                            "prioritized_plan": p_res,
+                            "priority_profit_cost_inr": round(b_res.expected_net_profit_inr - p_res.expected_net_profit_inr, 2),
+                        }
+                    return solve_with_priority_cost(
+                        retailer_id=rid,
+                        base_candidates=b,
+                        prioritized_candidates=p,
+                        contract=contracts[rid],
+                        max_check_rounds=1,
+                        time_limit_seconds=cfg.optimizer.max_solver_seconds,
+                    )
+
+                p_out = call_with_permission(
+                    agent="optimization",
+                    tool="solve_mip",
+                    fn=_solve_p,
+                    input_summary={"retailer": ret_id, "round": st.loop_count, "prioritized": True},
+                    audit_store=store,
+                )
+                plan_res = p_out["prioritized_plan"]
+                st.priority_profit_costs[ret_id] = float(p_out["priority_profit_cost_inr"])
+            else:
+                plan_res = call_with_permission(
+                    agent="optimization",
+                    tool="solve_mip",
+                    fn=lambda rid=ret_id, c=pc, af=active_fault: solve_retailer_plan(
+                        retailer_id=rid,
+                        candidates=c,
+                        contract=contracts[rid],
+                        max_check_rounds=1,
+                        time_limit_seconds=cfg.optimizer.max_solver_seconds,
+                        inject_fault=af,
+                    ),
+                    input_summary={"retailer": ret_id, "round": st.loop_count, "inject_fault": active_fault},
+                    audit_store=store,
+                )
+
+            st.retailer_plans[ret_id] = plan_res.model_dump()
+            total_events += len(plan_res.selected_events)
+
+        st.plan_hash = compute_plan_hash(st.retailer_plans)
+        _append_trace(
+            st, "optimization_agent", "optimization", "OK", t0,
+            f"round={st.loop_count}/{st.max_loops}, events={total_events}",
+        )
+        store.save_state(st)
+        return {"state": st.model_dump()}
+
+    def constraint_agent(payload: GraphPayload) -> GraphPayload:
+        """Independently validate calendar against verified contract rules (veto power)."""
+        t0 = time.perf_counter()
+        st = ScenarioState.model_validate(payload["state"])
+        assert st.spec is not None
+        ctx = runtime_ctx[st.scenario_id]
+
         contracts: Dict[str, ContractTerms] = call_with_permission(
             agent="constraint",
             tool="read_verified_contracts",
@@ -316,93 +419,60 @@ def build_promo_planner_graph(
         )
 
         all_events: List[PlannedEvent] = []
-        all_viols: List[Violation] = []
-        max_rounds_used = 0
+        for ret_id in sorted(st.retailer_plans.keys()):
+            for ev in st.retailer_plans[ret_id].get("selected_events", []):
+                all_events.append(PlannedEvent.model_validate(ev))
 
-        for ret_id in st.spec.retailers:
-            bc = ctx["base_cands"][ret_id]
-            pc = ctx["prio_cands"][ret_id]
-
-            if ctx["prio_skus"]:
-                def _solve_p():
-                    return solve_with_priority_cost(
-                        retailer_id=ret_id,
-                        base_candidates=bc,
-                        prioritized_candidates=pc,
-                        contract=contracts[ret_id],
-                        max_check_rounds=st.max_loops,
-                        time_limit_seconds=cfg.optimizer.max_solver_seconds,
-                    )
-                p_out = call_with_permission(
-                    agent="optimization",
-                    tool="solve_mip",
-                    fn=_solve_p,
-                    input_summary={"retailer": ret_id, "prioritized": True},
-                    audit_store=store,
-                )
-                plan_res = p_out["prioritized_plan"]
-                st.priority_profit_costs[ret_id] = float(p_out["priority_profit_cost_inr"])
-            else:
-                plan_res = call_with_permission(
-                    agent="optimization",
-                    tool="solve_mip",
-                    fn=lambda rid=ret_id, c=pc: solve_retailer_plan(
-                        retailer_id=rid,
-                        candidates=c,
-                        contract=contracts[rid],
-                        max_check_rounds=st.max_loops,
-                        time_limit_seconds=cfg.optimizer.max_solver_seconds,
-                        inject_fault=inject_fault,
-                    ),
-                    input_summary={"retailer": ret_id, "inject_fault": inject_fault},
-                    audit_store=store,
-                )
-
-            max_rounds_used = max(max_rounds_used, plan_res.rounds_used)
-            st.retailer_plans[ret_id] = plan_res.model_dump()
-            all_events.extend(plan_res.selected_events)
-            all_viols.extend(plan_res.open_violations)
-
-        # Independent cross-check across the assembled plan
         checked_viols = call_with_permission(
             agent="constraint",
             tool="check_plan",
             fn=lambda: check_plan(all_events, contracts, require_verified=True),
-            input_summary={"n_events": len(all_events)},
+            input_summary={"n_events": len(all_events), "round": st.loop_count},
             audit_store=store,
         )
 
-        # Test-only hook to verify the hard 3-round loop cap on an unsolvable violation
         if force_persistent_violation:
-            st.loop_count += 1
             fake_v = Violation(
                 rule_id="FORCED_PERSISTENT_VIOLATION",
                 retailer=st.spec.retailers[0],
                 event_ids=[all_events[0].event_id] if all_events else ["E-NONE"],
                 message="Forced test violation to verify max 3-round loop cap.",
             )
-            st.violations = [fake_v]
-            _append_trace(st, "optimize_and_check", "constraint", "VIOLATION", t0, f"round={st.loop_count}/{st.max_loops}")
-        else:
-            st.loop_count = max_rounds_used
-            st.violations = checked_viols
-            st.plan_hash = compute_plan_hash(st.retailer_plans)
-            _append_trace(
-                st,
-                "optimize_and_check",
-                "optimization+constraint",
-                "OK" if not checked_viols else "VIOLATIONS",
-                t0,
-                f"events={len(all_events)}, rounds={st.loop_count}, violations={len(checked_viols)}",
-            )
+            checked_viols = checked_viols + [fake_v]
 
+        # Translate caught faults back so the next optimization_agent round enforces them
+        rule_to_fault = {
+            "BUDGET_EXCEEDED": "budget",
+            "SLOT_LIMIT_EXCEEDED": "slot_limit",
+            "MAX_EVENTS_PER_SKU": "max_events_per_sku",
+            "MIN_GAP_VIOLATION": "min_gap",
+            "SUBSTITUTE_OVERLAP": "substitute_overlap",
+        }
+        repaired = ctx.setdefault("repaired_faults", set())
+        for v in checked_viols:
+            fk = rule_to_fault.get(v.rule_id)
+            if fk and inject_fault == fk:
+                repaired.add(fk)
+
+        # Keep per-retailer open_violations synced for narrative & approval UI
+        for ret_id in st.retailer_plans:
+            st.retailer_plans[ret_id]["open_violations"] = [
+                v.model_dump() for v in checked_viols if v.retailer == ret_id
+            ]
+
+        st.violations = checked_viols
+        _append_trace(
+            st, "constraint_agent", "constraint",
+            "OK" if not checked_viols else "VIOLATIONS", t0,
+            f"round={st.loop_count}/{st.max_loops}, violations={len(checked_viols)}",
+        )
         store.save_state(st)
         return {"state": st.model_dump()}
 
     def route_after_check(payload: GraphPayload) -> str:
         st = ScenarioState.model_validate(payload["state"])
-        if st.violations and st.loop_count < st.max_loops and force_persistent_violation:
-            return "optimize_and_check"
+        if st.violations and st.loop_count < st.max_loops:
+            return "optimization_agent"
         return "insights_agent"
 
     def insights_agent(payload: GraphPayload) -> GraphPayload:
@@ -548,7 +618,8 @@ def build_promo_planner_graph(
     builder.add_node("halt", halt_node)
     builder.add_node("data_agent", data_agent)
     builder.add_node("forecast_agent", forecast_agent)
-    builder.add_node("optimize_and_check", optimize_and_check)
+    builder.add_node("optimization_agent", optimization_agent)
+    builder.add_node("constraint_agent", constraint_agent)
     builder.add_node("insights_agent", insights_agent)
     builder.add_node("narrative_agent", narrative_agent)
     builder.add_node("writeback", writeback_node)
@@ -557,11 +628,12 @@ def build_promo_planner_graph(
     builder.add_conditional_edges("orchestrator_parse", route_after_parse, {"halt": "halt", "data_agent": "data_agent"})
     builder.add_edge("halt", END)
     builder.add_edge("data_agent", "forecast_agent")
-    builder.add_edge("forecast_agent", "optimize_and_check")
+    builder.add_edge("forecast_agent", "optimization_agent")
+    builder.add_edge("optimization_agent", "constraint_agent")
     builder.add_conditional_edges(
-        "optimize_and_check",
+        "constraint_agent",
         route_after_check,
-        {"optimize_and_check": "optimize_and_check", "insights_agent": "insights_agent"},
+        {"optimization_agent": "optimization_agent", "insights_agent": "insights_agent"},
     )
     builder.add_edge("insights_agent", "narrative_agent")
     builder.add_edge("narrative_agent", "writeback")

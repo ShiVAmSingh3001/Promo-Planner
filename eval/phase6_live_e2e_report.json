@@ -1,0 +1,155 @@
+{
+  "request": "Hold budget, push new flavours, avoid weeks when competitor promotes",
+  "provider": "gemini",
+  "parsed_spec": {
+    "retailers": [
+      "RET-A",
+      "RET-B",
+      "RET-C"
+    ],
+    "quarter": "Y4-Q4",
+    "budget_change_pct": 0.0,
+    "priority_categories": [],
+    "priority_skus": [],
+    "prioritize_new_flavors": true,
+    "avoid_competitor_promo_weeks": true,
+    "weeks_to_avoid": [],
+    "depth_cap": null,
+    "excluded_skus": [],
+    "needs_clarification": false,
+    "clarification_question": null,
+    "quarter_supported": true,
+    "quarter_note": null
+  },
+  "assumptions": [
+    "RET-A: Future competitor promos are unknown; assumed last year's same-quarter competitor promo weeks (threshold 15% of SKUs discounted): [4].",
+    "RET-B: Future competitor promos are unknown; assumed last year's same-quarter competitor promo weeks (threshold 15% of SKUs discounted): [1, 11].",
+    "RET-C: Future competitor promos are unknown; assumed last year's same-quarter competitor promo weeks (threshold 15% of SKUs discounted): [7, 12, 13].",
+    "Soft new-flavour priority bonus (+Rs. 5,000) applied to 8 configured SKUs."
+  ],
+  "freshness": "Sales through week 207; shipments/POS ratio=1.005.",
+  "by_retailer": {
+    "RET-A": {
+      "n_events": 36,
+      "budget_inr": 1500000.0,
+      "trade_spend_inr": 565310.56,
+      "expected_net_profit_inr": 99969.87,
+      "new_flavour_profit_cost_inr": 18302.48,
+      "open_violations": 0,
+      "summary_fallback": false,
+      "summary": "Review the upcoming promotional schedule to ensure optimal trade spend allocation across key items. For SKU-033, execute the planned promotional depth in Week 6, ensuring the forecast range 5,086\u20135,922 aligns with expected unit movement and overall trade spend targets. Similarly, maintain strict adherence to the designated markdown structure for SKU-001 scheduled in Week 6, maximizing net profit generation. Finally, monitor performance metrics closely for SKU-018 during Week 6, keeping total promo cost aligned with the overarching budget and net profit goals."
+    },
+    "RET-B": {
+      "n_events": 45,
+      "budget_inr": 1100000.0,
+      "trade_spend_inr": 654097.64,
+      "expected_net_profit_inr": 179832.55,
+      "new_flavour_profit_cost_inr": 10956.91,
+      "open_violations": 0,
+      "summary_fallback": false,
+      "summary": "For the upcoming promotional schedule, evaluate the planned events carefully to optimize trade spend and maximize net profit. Specifically, review the promotional depth and expected unit lift for SKU-001 scheduled in Week 6, alongside the financial outcomes projected by forecast range 5,144\u20136,389. Similarly, monitor the resource allocation and return on investment for SKU-018 in Week 6, as well as SKU-033 in Week 6. Finally, assess whether the total promotional cost across all scheduled activities remains aligned with the designated budget constraints while minimizing open violations."
+    },
+    "RET-C": {
+      "n_events": 36,
+      "budget_inr": 850000.0,
+      "trade_spend_inr": 492354.58,
+      "expected_net_profit_inr": 83151.51,
+      "new_flavour_profit_cost_inr": 26603.75,
+      "open_violations": 0,
+      "summary_fallback": false,
+      "summary": "Review the promotional plan to optimize performance across the portfolio for upcoming events. Specifically, evaluate SKU-033 scheduled in Week 6 alongside SKU-001 planned for Week 4. Check that the spend allocation and projected units for SKU-001 in Week 10 align with overall trade spend targets. Finally, monitor the forecast range 4,527\u20135,562 for SKU-033 to ensure profitability constraints are fully satisfied before execution."
+    }
+  },
+  "totals": {
+    "events": 117,
+    "budget_inr": 3450000.0,
+    "trade_spend_inr": 1711762.78,
+    "expected_net_profit_inr": 362953.93,
+    "new_flavour_profit_cost_inr": 55863.14,
+    "open_violations": 0
+  },
+  "loop_count": 1,
+  "plan_hash": "3a94e078db4518528a52782009c71bad11b1aca250299b491531c502225e3113",
+  "writeback": {
+    "status": "WRITTEN",
+    "written": true,
+    "already_written": false,
+    "idempotency_key": "3a94e078db4518528a52782009c71bad11b1aca250299b491531c502225e3113",
+    "plan_hash": "3a94e078db4518528a52782009c71bad11b1aca250299b491531c502225e3113",
+    "approver": "mgr_utsav",
+    "n_events": 117,
+    "retailers": [
+      "RET-A",
+      "RET-B",
+      "RET-C"
+    ],
+    "created_at": "2026-12-31T13:10:38Z"
+  },
+  "trace": [
+    {
+      "step": "orchestrator_parse",
+      "agent": "orchestrator",
+      "status": "OK",
+      "latency_ms": 20.79,
+      "detail": "retailers=['RET-A', 'RET-B', 'RET-C'], quarter=Y4-Q4",
+      "ts": "2026-12-31T13:08:38Z"
+    },
+    {
+      "step": "data_agent",
+      "agent": "data",
+      "status": "OK",
+      "latency_ms": 1003.2,
+      "detail": "Sales through week 207; shipments/POS ratio=1.005.",
+      "ts": "2026-12-31T13:08:39Z"
+    },
+    {
+      "step": "forecast_agent",
+      "agent": "forecast",
+      "status": "OK",
+      "latency_ms": 86877.18,
+      "detail": "Scored 14040 candidates across 3 retailer(s) in parallel.",
+      "ts": "2026-12-31T13:10:05Z"
+    },
+    {
+      "step": "optimization_agent",
+      "agent": "optimization",
+      "status": "OK",
+      "latency_ms": 1025.13,
+      "detail": "round=1/3, events=117",
+      "ts": "2026-12-31T13:10:06Z"
+    },
+    {
+      "step": "constraint_agent",
+      "agent": "constraint",
+      "status": "OK",
+      "latency_ms": 21.16,
+      "detail": "round=1/3, violations=0",
+      "ts": "2026-12-31T13:10:06Z"
+    },
+    {
+      "step": "insights_agent",
+      "agent": "insights",
+      "status": "OK",
+      "latency_ms": 10406.91,
+      "detail": "Generated 6 insight note(s) (0 prior override(s) indexed).",
+      "ts": "2026-12-31T13:10:17Z"
+    },
+    {
+      "step": "narrative_agent",
+      "agent": "narrative",
+      "status": "OK",
+      "latency_ms": 21158.28,
+      "detail": "Narratives ready for ['RET-A', 'RET-B', 'RET-C'].",
+      "ts": "2026-12-31T13:10:38Z"
+    },
+    {
+      "step": "writeback",
+      "agent": "writeback",
+      "status": "WRITTEN",
+      "latency_ms": 23.18,
+      "detail": "plan_hash=3a94e078db4518528a52782009c71bad11b1aca250299b491531c502225e3113",
+      "ts": "2026-12-31T13:10:38Z"
+    }
+  ],
+  "n_audit_rows": 24
+}
