@@ -13,6 +13,7 @@ export function ApproveScreen({ plan, role, userName, onPlanUpdated }: Props) {
   const [narrTab, setNarrTab] = useState<'planner' | 'retailer'>('planner')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [dismissedShadow, setDismissedShadow] = useState(false)
 
   const plans = Object.values(plan.retailer_plans)
   const totEvents = plans.reduce((s, p) => s + p.enriched_events.length, 0)
@@ -38,13 +39,17 @@ export function ApproveScreen({ plan, role, userName, onPlanUpdated }: Props) {
     }
   }
 
-  const handleWriteback = async () => {
+  const handleWriteback = async (overrideShadow = false) => {
     setBusy(true)
     setMsg(null)
     try {
-      const res = await api.writebackPlan(role, userName)
+      const res = await api.writebackPlan(role, userName, overrideShadow)
       onPlanUpdated(res.state)
-      setMsg(`Write-back result: ${String(res.writeback.status)}`)
+      const status = String(res.writeback.status)
+      setMsg(`Write-back result: ${status}`)
+      if (status === 'BLOCKED_SHADOW_MODE') {
+        setDismissedShadow(false)
+      }
     } catch (e) {
       setMsg(`Error: ${e instanceof Error ? e.message : 'Write-back failed'}`)
     } finally {
@@ -193,7 +198,7 @@ export function ApproveScreen({ plan, role, userName, onPlanUpdated }: Props) {
             Approve Plan (Manager)
           </button>
           <button
-            onClick={handleWriteback}
+            onClick={() => void handleWriteback(false)}
             disabled={busy || role !== 'manager' || !isApproved || hasViols}
             className="rounded border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
           >
@@ -216,6 +221,46 @@ export function ApproveScreen({ plan, role, userName, onPlanUpdated }: Props) {
             <strong>Write-back status:</strong> {plan.writeback_result.status}
             {plan.writeback_result.n_events !== undefined && ` · ${plan.writeback_result.n_events} events`}
             {plan.writeback_result.message && ` · ${plan.writeback_result.message}`}
+          </div>
+        )}
+        {!dismissedShadow && plan.writeback_result?.status === 'BLOCKED_SHADOW_MODE' && role === 'manager' && (
+          <div className="space-y-2 rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+            <div className="font-semibold">
+              Shadow Mode Safety Lock Is Active (Stage 1: Dry-Run Quarter)
+            </div>
+            <p className="leading-relaxed text-amber-900">
+              In production, Shadow Mode blocks approved plans from leaving the building until a full trial quarter and store tests prove profit lift. Because this prototype uses a <strong>mock SQLite TPM</strong>, you can explicitly override the lock for this one request to demonstrate idempotent write-back (<code>WRITTEN</code> → <code>ALREADY_WRITTEN</code>). Global <code>SHADOW_MODE=true</code> stays enabled and this override is logged in the audit trail.
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleWriteback(true)}
+                className="rounded bg-amber-700 px-3 py-1.5 font-medium text-white hover:bg-amber-800 disabled:opacity-50"
+              >
+                Override Lock &amp; Write to Mock TPM (Demo)
+              </button>
+              <button
+                type="button"
+                onClick={() => setDismissedShadow(true)}
+                className="rounded border border-amber-400 bg-white px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-100"
+              >
+                Keep Shadow Lock On
+              </button>
+            </div>
+          </div>
+        )}
+        {plan.writeback_result?.status === 'WRITTEN' && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-800">
+            <span>Saved to mock TPM. Click below again to demonstrate idempotency (duplicate replay creates zero extra rows):</span>
+            <button
+              type="button"
+              disabled={busy || role !== 'manager'}
+              onClick={() => void handleWriteback(true)}
+              className="rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
+            >
+              Test Duplicate Write-Back
+            </button>
           </div>
         )}
       </section>

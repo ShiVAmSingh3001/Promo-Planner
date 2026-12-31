@@ -76,8 +76,13 @@ export const api = {
     }, role, user),
   approvePlan: (role: Role, user: string) =>
     req<PlanState>('/api/plan/approve', { method: 'POST' }, role, user),
-  writebackPlan: (role: Role, user: string) =>
-    req<{ writeback: Record<string, unknown>; state: PlanState }>('/api/plan/writeback', { method: 'POST' }, role, user),
+  writebackPlan: (role: Role, user: string, overrideShadow = false) =>
+    req<{ writeback: Record<string, unknown>; state: PlanState }>(
+      `/api/plan/writeback${overrideShadow ? '?override_shadow=true' : ''}`,
+      { method: 'POST' },
+      role,
+      user,
+    ),
   listContracts: () => req<{ contracts: Record<string, Record<string, unknown>>; available_pdfs: string[] }>('/api/contracts'),
   uploadContract: async (file: File) => {
     const fd = new FormData()

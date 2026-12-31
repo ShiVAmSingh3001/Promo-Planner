@@ -704,18 +704,31 @@ def api_approve_plan(
 
 @app.post("/api/plan/writeback")
 def api_writeback_plan(
+    override_shadow: bool = False,
     x_user_role: str = Header(default="planner"),
+    x_user_name: str = Header(default="demo_user"),
 ) -> Dict[str, Any]:
     _require_manager(x_user_role)
     store = _store()
     st = _seed_active_state_if_empty(store)
+    effective_shadow = _is_shadow_mode()
+    if effective_shadow and override_shadow:
+        store.log_audit(
+            who=x_user_name,
+            tool="override_shadow_demo",
+            input_obj={"plan_hash": st.plan_hash, "override_shadow": True},
+            result_status="OVERRIDE_DEMO",
+            latency_ms=0.2,
+            detail="Category manager explicitly overrode shadow mode for mock write-back demo.",
+        )
+        effective_shadow = False
     try:
         wb = execute_idempotent_writeback(
             retailer_plans=st.retailer_plans,
             open_violations=st.violations,
             approval_token=st.approval_token,
             store=store,
-            shadow_mode=_is_shadow_mode(),
+            shadow_mode=effective_shadow,
         )
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc

@@ -43,6 +43,8 @@ def test_planner_role_forbidden_to_approve_or_writeback():
     assert r_app.status_code == 403
     r_wb = client.post("/api/plan/writeback", headers={"X-User-Role": "planner"})
     assert r_wb.status_code == 403
+    r_ov = client.post("/api/plan/writeback?override_shadow=true", headers={"X-User-Role": "planner"})
+    assert r_ov.status_code == 403
 
 
 def test_parse_plan_returns_editable_spec_without_running_optimizer():
