@@ -4,7 +4,7 @@
 
 A working, end-to-end prototype for **Case Study 1: CPG Trade Promotion Planning** (`docs/case_study_1.md`). Given a planner's natural-language request, the system proposes next quarter's trade promotion calendar per retailer with **P10–P90 forecast intervals**, **consistent ROI**, **pure-Python rationale**, and an **independent PASS/FAIL check across all 8 retailer contract rules**. A **category manager** must approve before anything is written to the mock retailer TPM system.
 
-> **Honest Headline:** All data, contracts, and reviews are **synthetic** (40 SKUs × 3 retailers × 10 stores × 208 weeks). On Y4-Q4 rolling-origin backtests, forecasting beats the simulated planner by **`+20.95` WAPE points** (`5.84%` vs `26.79%`) with **`0/50`** constraint violations. However, the model's profit estimate is **too optimistic** (`+₹4.30L` model vs **`+₹22,833`** true net profit = **`18.0%`** of the `+₹1,27,018` perfect-knowledge oracle; **`+₹65.65`** true profit on the guarded new-flavour demo scenario). **Controlled store tests are required before real rollout.**
+> **Summary:** All data, contracts, and reviews are **synthetic** (40 SKUs × 3 retailers × 10 stores × 208 weeks). On Y4-Q4 rolling-origin backtests, forecasting beats the simulated planner by **`+20.95` WAPE points** (`5.84%` vs `26.79%`) with **`0/50`** constraint violations. On Y4-Q4 ground truth, the model's profit estimate runs high (`+₹4.33L` model vs **`+₹20,700`** true net profit = **`16.3%`** of the `+₹1,27,018` perfect-knowledge oracle; **`+₹65.65`** true profit on the guarded new-flavour demo scenario). **Controlled store tests are required before real rollout.**
 
 ---
 
@@ -33,10 +33,10 @@ Suppose regular price gives unit margin `m = ₹8`, supplier funding `f = ₹2`,
 
 ## 2. Case Study 1 — Five Success Metrics vs. Targets
 
-| # | Metric | Target | Measured Result | Status | Honest Notes |
+| # | Metric | Target | Measured Result | Status | Notes |
 |---:|---|---|---|---|---|
 | 1 | Forecast WAPE on promo weeks | Beats planner by 15+ pts | **`+20.95 pts`** (`5.84%` vs `26.79%`) | **PASS** | 4-fold rolling origin; promo P10–P90 cov. `83.8%`, all `79.9%` |
-| 2 | Incremental gross profit vs last year | Positive at equal spend | **`−₹7,69,488`** true IGP delta | **NOT MET (CAPPED)** | Optimizer spend capped at `₹14.65L` vs LY `₹49.43L` (not equal spend). Net profit: `+₹22,833` vs LY `−₹15,49,805` (**`18.0%`** of oracle `+₹1,27,018`) |
+| 2 | Incremental gross profit vs last year | Positive at equal spend | **`−₹7,59,520`** true IGP delta | **NOT MET (CAPPED)** | Optimizer spend capped at `₹14.75L` vs LY `₹49.43L` (not equal spend). Net profit: `+₹20,700` vs LY `−₹15,49,805` (**`16.3%`** of oracle `+₹1,27,018`) |
 | 3 | Planner acceptance of events | ≥ 70% | Demo UI clicks only | **NOT MEASURABLE** | Real UI clicks only, labelled `demo data`; needs a live pilot |
 | 4 | Planning cycle time | < 1 week | `31.25s` cached demo run | **NOT MEASURABLE** | Pipeline runtime only (`90.67s` cold → `31.25s` cached); full cycle needs a pilot |
 | 5 | Constraint violations in approved plans | Zero | **`0 / 50` scenarios** | **PASS** | Independent 8-rule checker + HMAC approval blocked if violations > 0 |
@@ -123,7 +123,7 @@ flowchart TD
 | Last year actual | 190 | ₹49,43,199 | — | **−₹15,49,805** |
 | Rules baseline (accept pos. LY ROI) | 97 | ₹22,83,003 | — | **−₹4,35,823** |
 | No promotions | 0 | ₹0 | ₹0 | **₹0** |
-| **Our optimizer (capped, unprioritized)** | 87 | ₹14,64,836 | +₹4,30,450 | **+₹22,833** (`18.0%` of oracle) |
+| **Our optimizer (capped, unprioritized)** | 88 | ₹14,74,503 | +₹4,33,208 | **+₹20,700** (`16.3%` of oracle) |
 | **Demo plan — BEFORE bonus guard** | 118 | ₹17,41,776 | +₹3,68,141 | **−₹99,998** |
 | **Demo plan — AFTER bonus guard** | 86 | ₹14,42,177 | +₹4,10,511 | **+₹65.65** |
 | Perfect-knowledge oracle *(eval/ only)* | 46 | ₹9,37,870 | — | **+₹1,27,018** |
@@ -187,11 +187,11 @@ npm.cmd --prefix frontend run dev
 ```
 Open `http://127.0.0.1:5173/`. Optionally create `.env` (git-ignored) with `GEMINI_API_KEY=...` to enable the **`Gemini Live`** header button.
 
-### Docker Compose
+### Docker Compose *(provided; not runtime-tested locally — backend deployed via `Dockerfile.backend` on Render)*
 ```powershell
 docker compose up --build
 ```
-Starts cleanly with `LLM_PROVIDER=mock` and `SHADOW_MODE=true`.
+Configured with `LLM_PROVIDER=mock` and `SHADOW_MODE=true`.
 
 ---
 
@@ -204,5 +204,5 @@ Starts cleanly with `LLM_PROVIDER=mock` and `SHADOW_MODE=true`.
 - `docs/` — [`SPEC.md`](docs/SPEC.md) · [`case_study_1.md`](docs/case_study_1.md) · [`TRACEABILITY.md`](docs/TRACEABILITY.md) · [`AGENT_GRAPH.md`](docs/AGENT_GRAPH.md) · [`PHASE4_DIAGNOSIS.md`](docs/PHASE4_DIAGNOSIS.md) · [`PHASE5_NOTES.md`](docs/PHASE5_NOTES.md) · [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) · [`PHASE9_AUDIT_AND_DEMO.md`](docs/PHASE9_AUDIT_AND_DEMO.md)
 
 ## 8. Limitations & Evaluation Summary
-- **Rubric self-score:** **`3.58 / 4.0`** (Problem `3.5`, Logic `4.0`, ML `3.0`, GenAI `3.5`, Agentic `4.0`, Deployment `3.5`).
-- **Biggest limitation:** Profit forecast optimism (`+₹4.11L` model vs `+₹65.65` true on the guarded new-flavour demo plan). Next step: full LightGBM de-trending redesign + controlled store tests before committing real trade spend.
+- **Key limitation:** Profit forecast optimism (`+₹4.33L` model vs `+₹20,700` true on the unprioritized plan; `+₹4.11L` model vs `+₹65.65` true on the guarded new-flavour demo plan). Next step: full LightGBM de-trending redesign + controlled store tests before committing real trade spend.
+- **Scale & integrations:** Synthetic 40-SKU / 30-store dataset (vs 400 SKUs / 1,200 stores in the case) and mock SQLite TPM write-back. Live pilot acceptance and full cycle time remain unmeasured.

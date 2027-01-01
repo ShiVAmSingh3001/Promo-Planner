@@ -23,7 +23,7 @@ docker compose up --build
 - Frontend UI: `http://127.0.0.1:5173/`
 - To disable shadow mode locally, set `SHADOW_MODE=false` (never commit `.env` or API keys).
 
-> **Model honesty note before rollout:** In Y4-Q4 ground-truth evaluation, the optimizer's model estimate (`+₹4.30L` unprioritized, `+₹4.11L` new-flavour demo) is far more optimistic than hidden true net profit (`+₹22,833` unprioritized = `18.0%` of oracle; `+₹65.65` new-flavour demo). Do **not** roll out directly to full production spend without controlled store tests (A/B or holdout markets) and trend/bias recalibration first.
+> **Model note before rollout:** In Y4-Q4 ground-truth evaluation, the optimizer's model estimate (`+₹4.33L` unprioritized, `+₹4.11L` new-flavour demo) runs far higher than hidden true net profit (`+₹20,700` unprioritized = `16.3%` of oracle; `+₹65.65` new-flavour demo). Do **not** roll out directly to full production spend without controlled store tests (A/B or holdout markets) and trend/bias recalibration first.
 
 ---
 
@@ -32,7 +32,7 @@ docker compose up --build
 These items satisfy the case study's production blueprint and are **not** built inside the laptop prototype:
 
 - **Data lakehouse & feature store:** Databricks or Snowflake with weekly automated POS, shipments, promo history, holiday, and syndicated competitor price ingestion + data-quality SLAs.
-- **Model registry & serving:** MLflow registry tracking baseline LightGBM and hierarchical Bayesian uplift versions; weekly batch scoring job for baseline demand and a real-time autoscaled uplift endpoint for interactive planner scenarios.
+- **Model registry & serving:** MLflow registry tracking baseline LightGBM and empirical Bayes uplift versions; weekly batch scoring job for baseline demand and a real-time autoscaled uplift endpoint for interactive planner scenarios.
 - **Agent runtime & MCP:** LangGraph orchestrated in containers on Kubernetes; deterministic tools exposed as separate least-privilege MCP servers (SQL read-only, Model scoring, OR-Tools solver, TPM write-back).
 - **LLM gateway:** Centralized enterprise gateway providing model routing (frontier model for orchestrator/narrative, small model for extraction/intent), semantic caching, per-team rate limits, PII redaction, and prompt-injection filtering.
 - **Security & identity:** Corporate SSO (OIDC/SAML), retailer-scoped RBAC (e.g., RET-A manager cannot approve RET-B), cloud secrets vault (rotation for API keys and HMAC approval secret), immutable append-only audit sink.
