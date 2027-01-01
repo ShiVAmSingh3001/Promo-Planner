@@ -38,15 +38,15 @@
     }
   },
   "our_plan_ground_truth_total": {
-    "n_events": 87,
-    "trade_spend_inr": 1464835.82,
-    "net_profit_inr": 22832.75
+    "n_events": 88,
+    "trade_spend_inr": 1474502.84,
+    "net_profit_inr": 20699.6
   },
   "no_promotions_total": {
     "n_events": 0,
     "trade_spend_inr": 0.0,
     "net_profit_inr": 0.0
   },
-  "oracle_minus_ours_inr": 104185.61,
-  "share_of_oracle_profit_captured": 0.1798
+  "oracle_minus_ours_inr": 106318.76,
+  "share_of_oracle_profit_captured": 0.163
 }

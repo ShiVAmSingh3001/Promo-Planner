@@ -3,7 +3,7 @@
   "cache_key": "d036300ba715bfb8",
   "model_cache_hit": true,
   "n_scenarios": 50,
-  "runtime_seconds": 29.54,
+  "runtime_seconds": 143.53,
   "hard_gate_passed": true,
   "checks": [
     {
@@ -45,13 +45,13 @@
     {
       "metric": "Case metric 2: True IGP vs last year at equal spend",
       "target": "> \u20b90 at equal spend",
-      "measured": "\u20b9-769,488 (spend \u20b91,464,836 vs LY \u20b94,943,199)",
+      "measured": "\u20b9-759,520 (spend \u20b91,474,503 vs LY \u20b94,943,199)",
       "status": "NOT MET (CAPPED)"
     },
     {
       "metric": "Reporting: True net profit vs last year / no promos",
       "target": "> LY (-\u20b915.5L)",
-      "measured": "\u20b922,833 (18.0% of oracle \u20b9127,018)",
+      "measured": "\u20b920,700 (16.3% of oracle \u20b9127,018)",
       "status": "PASS"
     },
     {
@@ -69,7 +69,7 @@
     {
       "metric": "Case metric 4: Planning cycle time",
       "target": "< 1 week",
-      "measured": "gate runtime 29.5s (pipeline only)",
+      "measured": "gate runtime 143.5s (pipeline only)",
       "status": "NOT MEASURABLE"
     },
     {
