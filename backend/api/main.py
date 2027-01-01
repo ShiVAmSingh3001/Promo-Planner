@@ -47,7 +47,7 @@ app = FastAPI(title="Promo Planner API", version="0.1.0")
 import os
 
 _cors_raw = os.environ.get("CORS_ORIGINS", "*").strip()
-_cors_origins = ["*"] if _cors_raw == "*" else [o.strip() for o in _cors_raw.split(",") if o.strip()]
+_cors_origins = ["*"] if _cors_raw == "*" else [o.strip().rstrip("/") for o in _cors_raw.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
@@ -766,6 +766,11 @@ async def api_upload_contract(file: UploadFile = File(...)) -> Dict[str, Any]:
         extracted.source_file = file.filename
         extracted.verified = False
         return {"extracted": extracted.model_dump()}
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Could not extract contract terms from '{file.filename}': {exc}",
+        ) from exc
     finally:
         tmp_path.unlink(missing_ok=True)
 
